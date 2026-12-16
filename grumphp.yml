@@ -3,7 +3,7 @@ grumphp:
         composer:
             file: ./composer.json
         phpversion:
-            project: '8.0'
+            project: '8.4'
         phpcpd:
             directory: [ 'src' ]
         phpcs:
