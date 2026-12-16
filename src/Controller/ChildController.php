@@ -15,19 +15,24 @@ use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Annotation\Route;
+use App\Security\Voter\OwnerVoter;
+use Symfony\Component\Security\Http\Attribute\IsGranted;
 
 #[Route('/child', name: 'child_')]
 class ChildController extends AbstractController
 {
+    use CurrentAccountTrait;
+
     #[Route('/', name: 'index', methods: ['GET'])]
     public function indexChildren(ChildRepository $childRepository): Response
     {
         return $this->render('child/index-child.html.twig', [
-            'children' => $childRepository->findAll(),
+            'children' => $this->currentFamily()?->getChildren() ?? [],
         ]);
     }
 
     #[Route('/{family_id}/new', name: 'new', methods: ['GET', 'POST'])]
+    #[IsGranted(OwnerVoter::OWNER, subject: 'family', statusCode: 404)]
     public function newChild(
         Request $request,
         EntityManagerInterface $entityManager,
@@ -54,6 +59,8 @@ class ChildController extends AbstractController
     }
 
     #[Route('/parent/{family_id}/child/{child_id}', name: 'show', methods: ['GET'])]
+    #[IsGranted(OwnerVoter::OWNER, subject: 'parent', statusCode: 404)]
+    #[IsGranted(OwnerVoter::OWNER, subject: 'child', statusCode: 404)]
     public function showChild(
         #[MapEntity(mapping:['family_id' => 'id'])] Family $parent,
         #[MapEntity(mapping:['child_id' => 'id'])]Child $child
@@ -65,6 +72,7 @@ class ChildController extends AbstractController
     }
 
     #[Route('/parent/{family_id}/child/{child_id}/edit', name: 'edit', methods: ['GET', 'POST'])]
+    #[IsGranted(OwnerVoter::OWNER, subject: 'child', statusCode: 404)]
     public function editChild(
         Request $request,
         Child $child,
@@ -85,12 +93,18 @@ class ChildController extends AbstractController
         ]);
     }
 
-    #[Route('/parent/{family_id}/child/{child_id}/delete', name: 'delete', methods: ['POST','GET'])]
+    #[Route('/parent/{family_id}/child/{child_id}/delete', name: 'delete', methods: ['POST'])]
+    #[IsGranted(OwnerVoter::OWNER, subject: 'parent', statusCode: 404)]
+    #[IsGranted(OwnerVoter::OWNER, subject: 'child', statusCode: 404)]
     public function deleteChild(
         #[MapEntity(mapping: ['family_id' => 'id'])] Family $parent,
         #[MapEntity(mapping: ['child_id' => 'id'])] Child $child,
         EntityManagerInterface $entityManager,
+        Request $request,
     ): Response {
+        if (!$this->isCsrfTokenValid('delete' . $child->getId(), (string) $request->request->get('_token'))) {
+            throw $this->createAccessDeniedException('Jeton de sécurité invalide.');
+        }
 
         $entityManager->remove($child);
         $entityManager->flush();

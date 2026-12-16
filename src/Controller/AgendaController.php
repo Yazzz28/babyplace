@@ -8,10 +8,15 @@ use App\Repository\CalendarRepository;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Annotation\Route;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use App\Security\Voter\OwnerVoter;
+use Symfony\Component\Security\Http\Attribute\IsGranted;
 
 class AgendaController extends AbstractController
 {
+    use CurrentAccountTrait;
+
     #[Route('creche/gestion/agenda/{id}', name: 'app_agenda')]
+    #[IsGranted(OwnerVoter::OWNER, subject: 'creche', statusCode: 404)]
     public function index(
         Creche $creche,
         CalendarRepository $calendarRepository,
@@ -48,7 +53,7 @@ class AgendaController extends AbstractController
     #[Route('/creneaux', name: 'app_creneaux')]
     public function listReservation(CalendarRepository $calendarRepository): Response
     {
-        $events = $calendarRepository->findAll();
+        $events = $this->currentCreche()?->getCalendars() ?? [];
 
         return $this->render('agenda/creneaux.html.twig', [
             "events" => $events

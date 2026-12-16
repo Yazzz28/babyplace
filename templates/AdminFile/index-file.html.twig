@@ -5,7 +5,8 @@
 {% block body %}
     <h1>Liste des justificatifs</h1>
 
-            <tbody>
+    <table class="table">
+        <tbody>
         {% for file in files %}
             <tr>
                 <td>{{ file.id }}</td>
@@ -25,3 +26,11 @@
                     <a href="{{ path('child_edit', {'id': child.id}) }}">edit</a>
                 </td> #}
             </tr>
+        {% else %}
+            <tr>
+                <td colspan="11">Aucun justificatif enregistré.</td>
+            </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+{% endblock %}

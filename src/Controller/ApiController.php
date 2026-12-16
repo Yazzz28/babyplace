@@ -5,23 +5,18 @@ namespace App\Controller;
 use DateTime;
 use App\Entity\Creche;
 use App\Entity\Calendar;
-use App\Repository\CalendarRepository;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Annotation\Route;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use App\Security\Voter\OwnerVoter;
+use Symfony\Component\Security\Http\Attribute\IsGranted;
 
 class ApiController extends AbstractController
 {
-    private CalendarRepository $calendarRepository;
-    // création d'un construct pour éviter d'avoir à injecter dans la private function
-    public function __construct(CalendarRepository $calendarRepository)
-    {
-        $this->calendarRepository = $calendarRepository;
-    }
-
     #[Route('/rdv/{id}/edit', name: 'rdv_event_edit', methods: ['PUT'])]
+    #[IsGranted(OwnerVoter::OWNER, subject: 'calendar', statusCode: 404)]
     public function majEvent(?Calendar $calendar, Request $request, EntityManagerInterface $entityManager): Response
     {
          // on récupère les données
@@ -45,15 +40,15 @@ class ApiController extends AbstractController
          $entityManager->persist($calendar);
          $entityManager->flush();
 
-        $data = $this->allEvent(/*$calendar*/);
+        $data = $this->allEvent($calendar);
 
          return $this->render('agenda/agenda.html.twig', compact('data'));
     }
 
-    private function allEvent(): string
+    private function allEvent(Calendar $calendar): string
     {
-
-        $events = $this->calendarRepository->findAll();
+        // Only the events of the nursery that owns the edited event.
+        $events = $calendar->getCreche()?->getCalendars() ?? [];
         //$creche = new Creche();
         //$var = $creche->getId();
 

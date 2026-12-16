@@ -21,6 +21,8 @@ use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Annotation\Route;
 use Symfony\Bridge\Doctrine\Attribute\MapEntity;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use App\Security\Voter\OwnerVoter;
+use Symfony\Component\Security\Http\Attribute\IsGranted;
 
 #[Route('/creche', name: 'creche_')]
 class CrecheController extends AbstractController
@@ -88,7 +90,7 @@ class CrecheController extends AbstractController
             return $this->redirectToRoute('app_home');
         }
         $creche = $crecheRepository->findOneBy(['user' => $this->getUser()]);
-        $family = $familyRepository->findAll();
+        $family = [];
         $reservations = $reservationRepo->findBy([
             'creche' => $this->getUser()->getCreche()->getId()], ['id' => 'DESC'], 1);
 
@@ -100,6 +102,7 @@ class CrecheController extends AbstractController
     }
 
     #[Route('/gestion/info/{id}', methods: ['GET', 'POST'], name: 'edit_creche')]
+    #[IsGranted(OwnerVoter::OWNER, subject: 'creche', statusCode: 404)]
     public function editCreche(Creche $creche, Request $request, EntityManagerInterface $entityManager): Response
     {
         if (!$this->getUser()) {
@@ -121,6 +124,7 @@ class CrecheController extends AbstractController
     }
 
     #[Route('/gestion/planning/{id}', methods: ['GET', 'POST'], name: 'edit_schedule')]
+    #[IsGranted(OwnerVoter::OWNER, subject: 'creche', statusCode: 404)]
     public function editSchedule(Creche $creche, Request $request, EntityManagerInterface $entityManager): Response
     {
         if (!$this->getUser()) {
@@ -141,6 +145,7 @@ class CrecheController extends AbstractController
     }
 
     #[Route('/gestion/photo/{id}', methods: ['GET', 'POST'], name: 'edit_photo')]
+    #[IsGranted(OwnerVoter::OWNER, subject: 'creche', statusCode: 404)]
     public function editPhoto(Creche $creche, Request $request, EntityManagerInterface $entityManager): Response
     {
         if (!$this->getUser()) {
@@ -162,6 +167,7 @@ class CrecheController extends AbstractController
     }
 
     #[Route('/gestion/equipe/{id}', methods: ['GET', 'POST'], name: 'edit_team')]
+    #[IsGranted(OwnerVoter::OWNER, subject: 'creche', statusCode: 404)]
     public function editTeam(Creche $creche, Request $request, EntityManagerInterface $entityManager): Response
     {
         if (!$this->getUser()) {
@@ -195,7 +201,7 @@ class CrecheController extends AbstractController
         if (!$this->getUser()) {
             return $this->redirectToRoute('app_home');
         }
-        $family = $familyRepository->findAll();
+        $family = [];
         $reservations = $reservationRepo->findBy([
             'creche' => $this->getUser()->getCreche()->getId()], ['id' => 'DESC']);
 
@@ -216,7 +222,10 @@ class CrecheController extends AbstractController
             return $this->redirectToRoute('app_home');
         }
         $creche = $crecheRepository->findOneBy(['user' => $this->getUser()]);
-        $reservation = $reservationRepo->findOneBy(['id' => $id]);
+        $reservation = $reservationRepo->findOneBy(['id' => $id, 'creche' => $creche]);
+        if (null === $reservation) {
+            throw $this->createNotFoundException();
+        }
         $reservation->setStatus('accepté');
         $entityManager->flush();
 
@@ -234,7 +243,10 @@ class CrecheController extends AbstractController
             return $this->redirectToRoute('app_home');
         }
         $creche = $crecheRepository->findOneBy(['user' => $this->getUser()]);
-        $reservation = $reservationRepo->findOneBy(['id' => $id]);
+        $reservation = $reservationRepo->findOneBy(['id' => $id, 'creche' => $creche]);
+        if (null === $reservation) {
+            throw $this->createNotFoundException();
+        }
         $reservation->setStatus('refusé');
         $entityManager->flush();
 
@@ -252,7 +264,10 @@ class CrecheController extends AbstractController
             return $this->redirectToRoute('app_home');
         }
         $creche = $crecheRepository->findOneBy(['user' => $this->getUser()]);
-        $reservation = $reservationRepo->findOneBy(['id' => $id]);
+        $reservation = $reservationRepo->findOneBy(['id' => $id, 'creche' => $creche]);
+        if (null === $reservation) {
+            throw $this->createNotFoundException();
+        }
         $reservation->setStatus('en attente');
         $entityManager->flush();
 
@@ -270,7 +285,10 @@ class CrecheController extends AbstractController
             return $this->redirectToRoute('app_home');
         }
         $creche = $crecheRepository->findOneBy(['user' => $this->getUser()]);
-        $reservation = $reservationRepo->findOneBy(['id' => $id]);
+        $reservation = $reservationRepo->findOneBy(['id' => $id, 'creche' => $creche]);
+        if (null === $reservation) {
+            throw $this->createNotFoundException();
+        }
         $reservation->setStatus('annulé');
         $entityManager->flush();
 

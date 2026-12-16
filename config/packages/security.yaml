@@ -39,12 +39,17 @@ security:
         ROLE_CONTRIBUTOR: ROLE_USER
         ROLE_CRECHE: ROLE_CONTRIBUTOR
         ROLE_FAMILY: ROLE_CONTRIBUTOR
+        # Accounts are registered with ROLE_PARENT (UserRegistrationFormType).
+        ROLE_PARENT: ROLE_CONTRIBUTOR
         ROLE_ADMIN: ROLE_CONTRIBUTOR
-    # Easy way to control access for large sections of your site
-    # Note: Only the *first* access control that matches will be used
+    # Only the *first* access control that matches is used.
+    # Per-resource ownership is checked by App\Security\Voter\OwnerVoter.
     access_control:
-        # - { path: ^/admin, roles: ROLE_ADMIN }
-        # - { path: ^/profile, roles: ROLE_USER }
+        - { path: ^/creche/inscription, roles: IS_AUTHENTICATED }
+        - { path: ^/(creche|calendar|rdv|creneaux|administration)(/|$), roles: ROLE_CRECHE }
+        - { path: ^/child/search-child, roles: ROLE_CRECHE }
+        # No trailing boundary: emergency routes are /emergency-contactparent/... (typo kept for existing links).
+        - { path: ^/(parent|child|emergency-contact|adminfile), roles: ROLE_PARENT }
 
 when@test:
     security:

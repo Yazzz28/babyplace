@@ -13,16 +13,19 @@ use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Annotation\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use App\Security\Voter\OwnerVoter;
 
 #[Route('/calendar')]
 //#[IsGranted('ROLE_ADMIN')]
 class CalendarController extends AbstractController
 {
+    use CurrentAccountTrait;
+
     #[Route('/', name: 'app_calendar_index', methods: ['GET'])]
     public function index(CalendarRepository $calendarRepository): Response
     {
         return $this->render('calendar/index.html.twig', [
-            'calendars' => $calendarRepository->findAll(),
+            'calendars' => $this->currentCreche()?->getCalendars() ?? [],
         ]);
     }
 
@@ -53,6 +56,7 @@ class CalendarController extends AbstractController
     }
 
     #[Route('/{id}', name: 'app_calendar_show', methods: ['GET'])]
+    #[IsGranted(OwnerVoter::OWNER, subject: 'calendar', statusCode: 404)]
     public function show(Calendar $calendar): Response
     {
         return $this->render('calendar/show.html.twig', [
@@ -61,6 +65,7 @@ class CalendarController extends AbstractController
     }
 
     #[Route('/{id}/edit', name: 'app_calendar_edit', methods: ['GET', 'POST'])]
+    #[IsGranted(OwnerVoter::OWNER, subject: 'calendar', statusCode: 404)]
     public function edit(
         Request $request,
         Calendar $calendar,
@@ -83,6 +88,7 @@ class CalendarController extends AbstractController
     }
 
     #[Route('/{id}', name: 'app_calendar_delete', methods: ['POST'])]
+    #[IsGranted(OwnerVoter::OWNER, subject: 'calendar', statusCode: 404)]
     public function delete(
         Request $request,
         Calendar $calendar,

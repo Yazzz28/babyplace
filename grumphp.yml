@@ -9,6 +9,7 @@ grumphp:
         phpcs:
             standard: ~
         phpstan:
+            memory_limit: "512M"
             configuration: ./phpstan.neon
             level: 6
         phpmd:

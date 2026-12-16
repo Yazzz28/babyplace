@@ -15,21 +15,29 @@ use Symfony\Component\Routing\Annotation\Route;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\BrowserKit\Response as BrowserKitResponse;
 use Symfony\Flex\Response as FlexResponse;
+use App\Security\Voter\OwnerVoter;
+use Symfony\Component\Security\Http\Attribute\IsGranted;
 
 #[Route('/adminfile', name: 'adminfile_')]
 class AdministrationController extends AbstractController
 {
+    use CurrentAccountTrait;
+
     #[Route('/', name: 'index', methods: ['GET', 'POST'])]
     public function index(AdministrationRepository $adminRepository): Response
     {
         return $this->render('AdminFile/index-file.html.twig', [
-        'files' => $adminRepository->findAll(),
+        'files' => array_filter([$this->currentFamily()?->getAdministration()]),
         ]);
     }
 
     #[Route('/add', name:'add')]
     public function addAdminFile(Request $request, EntityManagerInterface $entityManager): Response
     {
+        $family = $this->currentFamily();
+        if (null === $family) {
+            return $this->redirectToRoute('parent_new');
+        }
         //Création d'un nouvel objet administratif
         $administration = new Administration();
         //Ajouter un lien avec le formulaire associé
@@ -38,6 +46,7 @@ class AdministrationController extends AbstractController
         $form->handleRequest($request);
         //A la soumission du formulaire
         if ($form->isSubmitted() && $form->isValid()) {
+            $administration->setParent($family);
             $entityManager->persist($administration);
             $entityManager->flush();
 
@@ -54,6 +63,8 @@ class AdministrationController extends AbstractController
     }
 
     #[Route('/{id}/edit', name: 'edit', methods:['GET','POST'])]
+    #[IsGranted(OwnerVoter::OWNER, subject: 'adminFile', statusCode: 404)]
+    #[IsGranted(OwnerVoter::OWNER, subject: 'family', statusCode: 404)]
     public function editAdminFile(
         Request $request,
         Administration $adminFile,
@@ -79,6 +90,8 @@ class AdministrationController extends AbstractController
     }
 
     #[Route('/{family_id}/file/{administration_id}', methods:['GET'], name:'')]
+    #[IsGranted(OwnerVoter::OWNER, subject: 'parent', statusCode: 404)]
+    #[IsGranted(OwnerVoter::OWNER, subject: 'adminFile', statusCode: 404)]
     public function showAdminFile(
         #[MapEntity(mapping:['family_id' => 'id'])] Family $parent,
         #[MapEntity(mapping: ['administration_id' => 'id'])] Administration $adminFile
@@ -90,6 +103,7 @@ class AdministrationController extends AbstractController
     }
 
     #[Route('/{id}', name: 'delete', methods: ['POST'])]
+    #[IsGranted(OwnerVoter::OWNER, subject: 'adminFile', statusCode: 404)]
     public function deleteAdminFile(
         Request $request,
         Administration $adminFile,

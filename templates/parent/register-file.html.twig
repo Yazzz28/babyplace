@@ -45,9 +45,12 @@
 									<a {# href="{{ path('child_edit', {'family_id': app.user.family.id, 'child_id': child.id}) }}" #}>
 										<i class="fa-solid fa-pen icon-edit_dossiers-inscriptions"></i>
 									</a>
-									<a href="{{ path('child_delete', {'family_id': app.user.family.id, 'child_id': child.id}) }}">
-										<i class="fa-solid fa-trash icon-delete_dossiers-inscriptions"></i>
-									</a>
+									<form method="post" action="{{ path('child_delete', {'family_id': app.user.family.id, 'child_id': child.id}) }}" style="display:inline" onsubmit="return confirm('Supprimer ce dossier enfant ?');">
+										<input type="hidden" name="_token" value="{{ csrf_token('delete' ~ child.id) }}">
+										<button type="submit" class="btn btn-link p-0" aria-label="Supprimer">
+											<i class="fa-solid fa-trash icon-delete_dossiers-inscriptions"></i>
+										</button>
+									</form>
 								</div>
 							</div>
 						{% endif %}

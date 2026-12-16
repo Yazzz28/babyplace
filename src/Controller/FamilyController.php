@@ -20,10 +20,14 @@ use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Annotation\Route;
 use Symfony\Bridge\Doctrine\Attribute\MapEntity;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use App\Security\Voter\OwnerVoter;
+use Symfony\Component\Security\Http\Attribute\IsGranted;
 
 #[Route('/parent', name: 'parent_')]
 class FamilyController extends AbstractController
 {
+    use CurrentAccountTrait;
+
     #[Route('/', name: 'index')]
     public function index(): Response
     {
@@ -64,6 +68,7 @@ class FamilyController extends AbstractController
     }
 
     #[Route('/{id}/edit', name: 'edit', methods: ['GET', 'POST'])]
+    #[IsGranted(OwnerVoter::OWNER, subject: 'family', statusCode: 404)]
     public function editParent(
         Request $request,
         Family $family,
@@ -89,6 +94,7 @@ class FamilyController extends AbstractController
 
     //Voir le profil parent
     #[Route('/{id}/profil', methods: ['GET'], name: 'profil')]
+    #[IsGranted(OwnerVoter::OWNER, subject: 'family', statusCode: 404)]
     public function showProfil(Family $family): Response
     {
         return $this->render('parent/parent-profil.html.twig', [
@@ -98,6 +104,7 @@ class FamilyController extends AbstractController
     //Il faudrait qu'on édite cette méthode de façon à la link avec user,
     //de cette façon, le compte serait supprimé. Donc renvoi à la page d'accueil.
     #[Route('/{id}', name: 'delete', methods: ['POST'])]
+    #[IsGranted(OwnerVoter::OWNER, subject: 'family', statusCode: 404)]
     public function deleteParent(
         Request $request,
         Family $family,
@@ -191,7 +198,7 @@ class FamilyController extends AbstractController
     #[Route('/{family_id}/dossiers-inscriptions', name: 'dossiers-inscriptions')]
     public function foldersRegister(ChildRepository $childRepository): Response
     {
-        $child = $childRepository->findAll();
+        $child = $this->currentFamily()?->getChildren() ?? [];
         return $this->render('parent/register-file.html.twig', [
             'controller_name' => 'FamilyController',
             'childs' => $child
@@ -253,7 +260,6 @@ class FamilyController extends AbstractController
         $crecheId = $request->request->get('creche');
         $childId = $request->request->get('child');
         $calendarId = $request->request->get('calendar');
-        $status = $request->request->get('status');
 
         // Vérifier l'existence des entités
         $creche = $entityManager->getRepository(Creche::class)->find($crecheId);
@@ -266,7 +272,11 @@ class FamilyController extends AbstractController
         }
 
         // Supposons que vous ayez déjà l'objet Family à partir du contexte de l'utilisateur
-        $family = $this->getUser()->getFamily();
+        $family = $this->currentFamily();
+        // The child must be one of the family's, and the slot one of the nursery's.
+        if (null === $family || $child->getFamily() !== $family || $calendar->getCreche() !== $creche) {
+            throw $this->createNotFoundException();
+        }
 
         // Créer une nouvelle instance de réservation
         $reservation = new Reservation();
@@ -274,7 +284,8 @@ class FamilyController extends AbstractController
         $reservation->setCreche($creche);
         $reservation->setChild($child);
         $reservation->setCalendar($calendar);
-        $reservation->setStatus($status);
+        // A new request is always pending: only the nursery can accept or refuse it.
+        $reservation->setStatus('en attente');
 
         try {
             // Enregistrer la réservation dans la base de données
@@ -291,6 +302,7 @@ class FamilyController extends AbstractController
     }
 
     #[Route('/{id}/results/{id_creche}', methods: ['GET', 'POST'], name: 'results')]
+    #[IsGranted(OwnerVoter::OWNER, subject: 'family', statusCode: 404)]
     public function showCrecheResults(
         Request $request,
         #[MapEntity(mapping: ['id' => 'id'])] Family $family,

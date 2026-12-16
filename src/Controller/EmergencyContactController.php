@@ -12,19 +12,24 @@ use Symfony\Component\HttpFoundation\Response;
 use App\Repository\EmergencyRepository;
 use Symfony\Component\Routing\Annotation\Route;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use App\Security\Voter\OwnerVoter;
+use Symfony\Component\Security\Http\Attribute\IsGranted;
 
 #[Route('/emergency-contact', name: 'emergency_')]
 class EmergencyContactController extends AbstractController
 {
+    use CurrentAccountTrait;
+
     #[Route('/', name: 'index', methods: ['GET'])]
     public function indexEmergency(EmergencyRepository $emergencyRepository): Response
     {
         return $this->render('emergency-contact/index.html.twig', [
-            'emergency_contacts' => $emergencyRepository->findAll(),
+            'emergency_contacts' => $this->currentFamily()?->getEmergencyContacts() ?? [],
         ]);
     }
 
     #[Route('/parent/{family_id}/new', name: 'new', methods: ['GET', 'POST'])]
+    #[IsGranted(OwnerVoter::OWNER, subject: 'parent', statusCode: 404)]
     public function newEmergency(
         Request $request,
         EntityManagerInterface $entityManager,
@@ -49,6 +54,8 @@ class EmergencyContactController extends AbstractController
     }
 
     #[Route('/parent/{family_id/emergency/{emergency_id}', name: 'show', methods: ['GET'])]
+    #[IsGranted(OwnerVoter::OWNER, subject: 'parent', statusCode: 404)]
+    #[IsGranted(OwnerVoter::OWNER, subject: 'emergencyContact', statusCode: 404)]
     public function showEmergency(
         #[MapEntity(mapping:['family_id' => 'id'])] Family $parent,
         #[MapEntity(mapping:['emergency_id' => 'id'])] EmergencyContact $emergencyContact
@@ -60,6 +67,8 @@ class EmergencyContactController extends AbstractController
     }
 
     #[Route('parent/{family_id}/{emergency_id}/edit', name: 'edit', methods: ['GET', 'POST'])]
+    #[IsGranted(OwnerVoter::OWNER, subject: 'parent', statusCode: 404)]
+    #[IsGranted(OwnerVoter::OWNER, subject: 'emergencyContact', statusCode: 404)]
     public function editEmergency(
         Request $request,
         EntityManagerInterface $entityManager,
@@ -81,6 +90,8 @@ class EmergencyContactController extends AbstractController
     }
 
     #[Route('parent/{family_id}/{emergency_id}/delete', name: 'delete', methods: ['POST'])]
+    #[IsGranted(OwnerVoter::OWNER, subject: 'parent', statusCode: 404)]
+    #[IsGranted(OwnerVoter::OWNER, subject: 'emergencyContact', statusCode: 404)]
     public function deleteEmergency(
         Request $request,
         #[MapEntity(mapping:['family_id' => 'id'])] Family $parent,
