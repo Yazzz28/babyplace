@@ -19,9 +19,9 @@ class CrecheType extends AbstractType
             'label' => false,
             'attr' => ['class' => 'form-text_informations-personnelles-creche'],
             'constraints' => [
-                new NotBlank([
-                    'message' => 'Ce champ est obligatoire.',
-                ]),
+                new NotBlank(
+                    message: 'Ce champ est obligatoire.',
+                ),
             ],
         ];
 

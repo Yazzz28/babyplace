@@ -21,9 +21,9 @@ class ResetPasswordRequestFormType extends AbstractType
                     'class' => 'form-control',
                 ],
                 'constraints' => [
-                    new NotBlank([
-                        'message' => 'Merci d\'entrer votre email',
-                    ]),
+                    new NotBlank(
+                        message: 'Merci d\'entrer votre email',
+                    ),
                 ],
             ]);
     }

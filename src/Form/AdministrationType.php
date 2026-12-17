@@ -42,10 +42,10 @@ class AdministrationType extends AbstractType
                     'placeholder' => 'Numéro de sécurité sociale',
                 ],
                 'constraints'  => [
-                    new Assert\Regex([
-                        'pattern' => '/^[0-9]+$/',
-                        'message' => 'Le numéro de sécurité sociale ne doit contenir que des chiffres.',
-                    ]),
+                    new Assert\Regex(
+                        pattern: '/^[0-9]+$/',
+                        message: 'Le numéro de sécurité sociale ne doit contenir que des chiffres.',
+                    ),
                 ],
             ])
             ->add('residencyProofFile', VichFileType::class, [
@@ -66,11 +66,11 @@ class AdministrationType extends AbstractType
                     'placeholder' => 'Votre RIB',
                 ],
                 'constraints' => [
-                    new Assert\Length([
-                        'min' => 27,
-                        'max' => 27,
-                        'exactMessage' => 'Le RIB doit être composé de {{ limit }} caractères.',
-                    ]),
+                    new Assert\Length(
+                        min: 27,
+                        max: 27,
+                        exactMessage: 'Le RIB doit être composé de {{ limit }} caractères.',
+                    ),
                 ],
             ])
             ->add('dischargeFile', VichFileType::class, [

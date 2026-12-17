@@ -35,9 +35,9 @@ class UserRegistrationFormType extends AbstractType
                     'class' => 'form-control'
                 ],
                 'constraints' => [
-                    new NotBlank([
-                        'message' => 'Veuillez entrer une adresse mail valide.',
-                    ]),
+                    new NotBlank(
+                        message: 'Veuillez entrer une adresse mail valide.',
+                    ),
                 ],
             ])
             ->add('plainPassword', PasswordType::class, [
@@ -48,24 +48,24 @@ class UserRegistrationFormType extends AbstractType
                     'autocomplete' => 'new-password',
                     'class' => 'form-control'],
                 'constraints' => [
-                    new NotBlank([
-                        'message' => 'Veuillez choisir un mot de passe.',
-                    ]),
-                    new Length([
-                        'min' => 6,
-                        'minMessage' => 'Votre mot de passe doit contenir au minimum {{ limit }} caractères.',
-                        'max' => 4096,
-                    ]),
+                    new NotBlank(
+                        message: 'Veuillez choisir un mot de passe.',
+                    ),
+                    new Length(
+                        min: 6,
+                        minMessage: 'Votre mot de passe doit contenir au minimum {{ limit }} caractères.',
+                        max: 4096,
+                    ),
                 ],
             ])
             ->add('agreeTerms', CheckboxType::class, [
                 'label' => 'Vous devez accepter nos conditions d\'utilisation afin de continuer',
                 'mapped' => false,
                 'constraints' => [
-                    new IsTrue([
-                        'message' => 'Vous devez accepter nos conditions
+                    new IsTrue(
+                        message: 'Vous devez accepter nos conditions
                         d\'utilisation afin de continuer votre inscription.',
-                    ]),
+                    ),
                 ],
             ]);
     }

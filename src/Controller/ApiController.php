@@ -2,13 +2,13 @@
 
 namespace App\Controller;
 
-use DateTime;
+use DateTimeImmutable;
 use App\Entity\Creche;
 use App\Entity\Calendar;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
-use Symfony\Component\Routing\Annotation\Route;
+use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use App\Security\Voter\OwnerVoter;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
@@ -26,11 +26,11 @@ class ApiController extends AbstractController
 
          $calendar->setTitle($donnees->title);
          $calendar->setDescription($donnees->description);
-         $calendar->setStart(new DateTime($donnees->start));
+         $calendar->setStart(new DateTimeImmutable($donnees->start));
         if ($donnees->allDay) {
-            $calendar->setEnd(new DateTime($donnees->start));
+            $calendar->setEnd(new DateTimeImmutable($donnees->start));
         } else {
-            $calendar->setEnd(new DateTime($donnees->end));
+            $calendar->setEnd(new DateTimeImmutable($donnees->end));
         }
          $calendar->setAllDay($donnees->allDay);
          $calendar->setBackgroundColor($donnees->backgroundColor);

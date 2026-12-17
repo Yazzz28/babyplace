@@ -6,7 +6,7 @@ use App\Entity\Creche;
 use App\Repository\CrecheRepository;
 use App\Repository\CalendarRepository;
 use Symfony\Component\HttpFoundation\Response;
-use Symfony\Component\Routing\Annotation\Route;
+use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use App\Security\Voter\OwnerVoter;
 use Symfony\Component\Security\Http\Attribute\IsGranted;

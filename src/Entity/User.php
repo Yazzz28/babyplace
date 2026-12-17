@@ -11,8 +11,7 @@ use Symfony\Component\Validator\Constraints as Assert;
 use Symfony\Component\HttpFoundation\File\File;
 use Vich\UploaderBundle\Mapping\Attribute as Vich;
 use Doctrine\DBAL\Types\Types;
-use DateTimeInterface;
-use DateTime;
+use DateTimeImmutable;
 
 #[ORM\Entity(repositoryClass: UserRepository::class)]
 #[UniqueEntity(fields: ['email'], message: 'Un compte utilisant cette adresse mail existe déjà.')]
@@ -54,8 +53,8 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     )]
     private ?File $avatarFile = null;
 
-    #[ORM\Column(type: Types::DATETIME_MUTABLE, nullable: true)]
-    private ?DatetimeInterface $updatedAt = null;
+    #[ORM\Column(type: Types::DATETIME_IMMUTABLE, nullable: true)]
+    private ?DateTimeImmutable $updatedAt = null;
 
     #[ORM\OneToOne(mappedBy: 'user', cascade: ['persist', 'remove'])]
     private ?Creche $creche = null;
@@ -145,7 +144,7 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     {
         $this->avatar = $avatar;
         if ($avatar) {
-            $this->updatedAt = new DateTime('now');
+            $this->updatedAt = new DateTimeImmutable();
         }
         return $this;
     }

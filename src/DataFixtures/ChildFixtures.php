@@ -2,6 +2,7 @@
 
 namespace App\DataFixtures;
 
+use DateTimeImmutable;
 use App\Entity\Family;
 use Faker\Factory;
 use App\Entity\Child;
@@ -20,7 +21,7 @@ class ChildFixtures extends Fixture implements DependentFixtureInterface
             $child->setFamily($this->getReference('family_' . rand(0, 1), Family::class));
             $child->setChildFirstname($faker->firstName());
             $child->setChildLastname($faker->lastName());
-            $child->setBirthdate($faker->dateTimeBetween('-3 years', '-1 years'));
+            $child->setBirthdate(DateTimeImmutable::createFromMutable($faker->dateTimeBetween('-3 years', '-1 years')));
             $child->setIsWalking(true);
             $child->setAllergy('Aucune');
             $child->setIsDisabled(true);

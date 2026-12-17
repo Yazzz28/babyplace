@@ -27,11 +27,11 @@ class EmergencyContactFormType extends AbstractType
                     'class' => 'form-control',
                 ],
                 'constraints' => [
-                    new NotBlank(['message' => 'Veuillez indiquer le prénom de la personne à contacter.']),
-                    new Assert\Length([
-                        'min' => 2,
-                        'minMessage' => 'Le prénom doit être composé d\'au moins {{ limit }} caractères.'
-                    ]),
+                    new NotBlank(message: 'Veuillez indiquer le prénom de la personne à contacter.'),
+                    new Assert\Length(
+                        min: 2,
+                        minMessage: 'Le prénom doit être composé d\'au moins {{ limit }} caractères.',
+                    ),
                 ],
             ])
             // Nom
@@ -42,11 +42,11 @@ class EmergencyContactFormType extends AbstractType
                     'class' => 'form-control',
                 ],
                 'constraints' => [
-                    new NotBlank(['message' => 'Veuillez indiquer le nom de la personne à contacter.']),
-                    new Assert\Length([
-                        'min' => 2,
-                        'minMessage' => 'Le nom doit être composé d\'au moins {{ limit }} caractères.'
-                    ]),
+                    new NotBlank(message: 'Veuillez indiquer le nom de la personne à contacter.'),
+                    new Assert\Length(
+                        min: 2,
+                        minMessage: 'Le nom doit être composé d\'au moins {{ limit }} caractères.',
+                    ),
                 ],
             ])
             // Téléphone
@@ -57,7 +57,7 @@ class EmergencyContactFormType extends AbstractType
                     'class' => 'form-control',
                 ],
                 'constraints' => [
-                    new NotBlank(['message' => 'Veuillez indiquer le numéro de téléphone de la personne à contacter.']),
+                    new NotBlank(message: 'Veuillez indiquer le numéro de téléphone de la personne à contacter.'),
                 ],
             ]);
         // The family is never chosen in the form: the controller sets the logged-in parent's.
