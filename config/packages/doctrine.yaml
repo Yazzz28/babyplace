@@ -14,6 +14,9 @@ doctrine:
         validate_xml_mapping: true
         naming_strategy: doctrine.orm.naming_strategy.underscore_number_aware
         auto_mapping: true
+        # Entities are resolved by #[MapEntity] or the {id} route parameter, never guessed
+        controller_resolver:
+            auto_mapping: false
         mappings:
             App:
                 type: attribute
