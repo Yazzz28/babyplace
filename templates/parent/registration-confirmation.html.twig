@@ -24,8 +24,8 @@
                 <img src="{{ asset('build/images/nouvelle-mere-avec-enfant-bleu-jaune-rose-modifie.png') }}" class="illustration_home-parent mx-auto d-block mb-3">
                 <p class="accroche_home-parent mb-3">Votre compte a été créé avec succès !</p>
                 <p class="description_home-parent mb-3">L’accueil en structure collective nécessite que vous remplissiez des informations administratives obligatoires.</p>
-                <a href="/parent/dashboard" class="btn btn_confirmation-inscription">Compléter mon dossier</a>
-                <a href="/parent/dashboard" class="redirection_confirmation-inscription mt-5">Je compléterai plus tard<i class="fa-solid fa-circle-chevron-right"></i></a>
+                <a href="{{ path('parent_new') }}" class="btn btn_confirmation-inscription">Compléter mon dossier</a>
+                <a href="{{ path('parent_index') }}" class="redirection_confirmation-inscription mt-5">Je compléterai plus tard<i class="fa-solid fa-circle-chevron-right"></i></a>
             </div>
         </section>
         {% endblock %}

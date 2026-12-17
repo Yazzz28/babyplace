@@ -55,7 +55,7 @@ class AgendaController extends AbstractController
     {
         $events = $this->currentCreche()?->getCalendars() ?? [];
 
-        return $this->render('agenda/creneaux.html.twig', [
+        return $this->render('agenda/requests.html.twig', [
             "events" => $events
         ]);
     }

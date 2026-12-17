@@ -76,6 +76,7 @@
 					<div class="div-modal_reservations modal-dialog modal-dialog-centered">
 						<div class="modal-content card card-modal_reservations">
 							<form action="{{ path('parent_reservations', {id: family.id}) }}" method="POST">
+								<input type="hidden" name="_token" value="{{ csrf_token('reservation') }}">
 								<div class="card-header_creche card-header position-relative">
 									<div class="div-card-img-top"></div>
 									<img class="card-img-top" src="{{ asset('build/images/image-card-creche.jpg') }}" alt="Card image cap">

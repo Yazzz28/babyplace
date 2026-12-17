@@ -26,12 +26,13 @@ class EmergencyContactFormType extends AbstractType
                     'placeholder' => 'Prénom',
                     'class' => 'form-control',
                 ],
-                'constraints' =>
-                new NotBlank(['message' => 'Veuillez indiquer le prénom de la personne à contacter.']),
-                new Assert\Length([
-                    'min' => 2,
-                    'minMessage' => 'Le prénom doit être composé d\'au moins {{ limit }} caractères.'
-                ])
+                'constraints' => [
+                    new NotBlank(['message' => 'Veuillez indiquer le prénom de la personne à contacter.']),
+                    new Assert\Length([
+                        'min' => 2,
+                        'minMessage' => 'Le prénom doit être composé d\'au moins {{ limit }} caractères.'
+                    ]),
+                ],
             ])
             // Nom
             ->add('lastname', TextType::class, [
@@ -40,12 +41,13 @@ class EmergencyContactFormType extends AbstractType
                     'placeholder' => 'Nom',
                     'class' => 'form-control',
                 ],
-                'constraints' =>
-                new NotBlank(['message' => 'Veuillez indiquer le nom de la personne à contacter.']),
-                new Assert\Length([
-                    'min' => 2,
-                    'minMessage' => 'Le nom doit être composé d\'au moins {{ limit }} caractères.'
-                ])
+                'constraints' => [
+                    new NotBlank(['message' => 'Veuillez indiquer le nom de la personne à contacter.']),
+                    new Assert\Length([
+                        'min' => 2,
+                        'minMessage' => 'Le nom doit être composé d\'au moins {{ limit }} caractères.'
+                    ]),
+                ],
             ])
             // Téléphone
             ->add('phoneContact', TelType::class, [
@@ -54,14 +56,11 @@ class EmergencyContactFormType extends AbstractType
                     'placeholder' => 'Téléphone',
                     'class' => 'form-control',
                 ],
-                'constraints' =>
-                new NotBlank(['message' => 'Veuillez indiquer le numéro de téléphone de la personne à contacter.']),
-            ])
-            // Famille
-            ->add('family', EntityType::class, [
-                'class' => Family::class,
-                'choice_label' => 'id',
+                'constraints' => [
+                    new NotBlank(['message' => 'Veuillez indiquer le numéro de téléphone de la personne à contacter.']),
+                ],
             ]);
+        // The family is never chosen in the form: the controller sets the logged-in parent's.
     }
 
     public function configureOptions(OptionsResolver $resolver): void

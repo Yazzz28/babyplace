@@ -4,6 +4,7 @@ namespace App\Controller;
 
 use App\Entity\User;
 use App\Entity\Creche;
+use App\Entity\Team;
 use App\Form\PhotoType;
 use App\Form\TeamType;
 use App\Form\CrecheType;
@@ -27,6 +28,8 @@ use Symfony\Component\Security\Http\Attribute\IsGranted;
 #[Route('/creche', name: 'creche_')]
 class CrecheController extends AbstractController
 {
+    use CurrentAccountTrait;
+
     #[Route('/inscription', methods: ['GET', 'POST'], name: 'registration')]
     public function register(Request $request, EntityManagerInterface $entityManager): Response
     {
@@ -170,128 +173,96 @@ class CrecheController extends AbstractController
     #[IsGranted(OwnerVoter::OWNER, subject: 'creche', statusCode: 404)]
     public function editTeam(Creche $creche, Request $request, EntityManagerInterface $entityManager): Response
     {
-        if (!$this->getUser()) {
-            return $this->redirectToRoute('app_home');
-        }
-
-        $form = $this->createForm(TeamType::class, $creche->getTeams());
+        // Each submission adds one member to the nursery's team.
+        $member = new Team();
+        $form = $this->createForm(TeamType::class, $member);
         $form->handleRequest($request);
 
         if ($form->isSubmitted() && $form->isValid()) {
-            $entityManager->persist($creche);
+            $member->setCreche($creche);
+            $entityManager->persist($member);
             $entityManager->flush();
 
-            return $this->redirectToRoute('registration_success');
+            return $this->redirectToRoute('creche_edit_team', ['id' => $creche->getId()], Response::HTTP_SEE_OTHER);
         }
 
         return $this->render('creche/edit/team.html.twig', [
             'form' => $form->createView(),
+            'team' => $creche->getTeams(),
         ]);
     }
 
-    #[Route('/requests/{id}', methods: ['GET', 'POST'], name: 'demandes')]
-    public function requests(
-        CrecheRepository $crecheRepository,
-        FamilyRepository $familyRepository,
-        ReservationRepository $reservationRepo,
-        CalendarRepository $calendarRepository,
-        ChildRepository $childRepository,
-        AdministrationRepository $administrationRepo
-    ): Response {
-        if (!$this->getUser()) {
-            return $this->redirectToRoute('app_home');
-        }
-        $family = [];
-        $reservations = $reservationRepo->findBy([
-            'creche' => $this->getUser()->getCreche()->getId()], ['id' => 'DESC']);
-
-        return $this->render('creche/requests.html.twig', [
-            'reservations' => $reservations,
-            'family' => $family,
+    #[Route('/requests/{id}', methods: ['GET'], name: 'demandes')]
+    #[IsGranted(OwnerVoter::OWNER, subject: 'creche', statusCode: 404)]
+    public function requests(Creche $creche, ReservationRepository $reservationRepo): Response
+    {
+        return $this->render('creche/demandes.html.twig', [
+            'reservations' => $reservationRepo->findBy(['creche' => $creche], ['id' => 'DESC']),
         ]);
     }
 
-    #[Route('/demandes/accepter/{id}', methods: ['GET', 'POST'], name: 'demande_accepter')]
+    #[Route('/demandes/accepter/{id}', methods: ['POST'], name: 'demande_accepter')]
     public function acceptedRequest(
+        int $id,
+        Request $request,
         ReservationRepository $reservationRepo,
-        EntityManagerInterface $entityManager,
-        CrecheRepository $crecheRepository,
-        int $id
+        EntityManagerInterface $entityManager
     ): Response {
-        if (!$this->getUser()) {
-            return $this->redirectToRoute('app_home');
-        }
-        $creche = $crecheRepository->findOneBy(['user' => $this->getUser()]);
-        $reservation = $reservationRepo->findOneBy(['id' => $id, 'creche' => $creche]);
-        if (null === $reservation) {
-            throw $this->createNotFoundException();
-        }
-        $reservation->setStatus('accepté');
-        $entityManager->flush();
-
-        return $this->redirectToRoute('creche_demandes', ['id' => $creche->getId()]);
+        return $this->changeRequestStatus($id, 'accepté', $request, $reservationRepo, $entityManager);
     }
 
-    #[Route('/demandes/refuser/{id}', methods: ['GET', 'POST'], name: 'demande_refuser')]
+    #[Route('/demandes/refuser/{id}', methods: ['POST'], name: 'demande_refuser')]
     public function deniedRequest(
+        int $id,
+        Request $request,
         ReservationRepository $reservationRepo,
-        EntityManagerInterface $entityManager,
-        CrecheRepository $crecheRepository,
-        int $id
+        EntityManagerInterface $entityManager
     ): Response {
-        if (!$this->getUser()) {
-            return $this->redirectToRoute('app_home');
-        }
-        $creche = $crecheRepository->findOneBy(['user' => $this->getUser()]);
-        $reservation = $reservationRepo->findOneBy(['id' => $id, 'creche' => $creche]);
-        if (null === $reservation) {
-            throw $this->createNotFoundException();
-        }
-        $reservation->setStatus('refusé');
-        $entityManager->flush();
-
-        return $this->redirectToRoute('creche_demandes', ['id' => $creche->getId()]);
+        return $this->changeRequestStatus($id, 'refusé', $request, $reservationRepo, $entityManager);
     }
 
-    #[Route('/demandes/modifier/{id}', methods: ['GET', 'POST'], name: 'demande_modifier')]
+    #[Route('/demandes/modifier/{id}', methods: ['POST'], name: 'demande_modifier')]
     public function pendingRequest(
+        int $id,
+        Request $request,
         ReservationRepository $reservationRepo,
-        EntityManagerInterface $entityManager,
-        CrecheRepository $crecheRepository,
-        int $id
+        EntityManagerInterface $entityManager
     ): Response {
-        if (!$this->getUser()) {
-            return $this->redirectToRoute('app_home');
-        }
-        $creche = $crecheRepository->findOneBy(['user' => $this->getUser()]);
-        $reservation = $reservationRepo->findOneBy(['id' => $id, 'creche' => $creche]);
-        if (null === $reservation) {
-            throw $this->createNotFoundException();
-        }
-        $reservation->setStatus('en attente');
-        $entityManager->flush();
-
-        return $this->redirectToRoute('creche_demandes', ['id' => $creche->getId()]);
+        return $this->changeRequestStatus($id, 'en attente', $request, $reservationRepo, $entityManager);
     }
 
-    #[Route('/demandes/annuler/{id}', methods: ['GET', 'POST'], name: 'demande_annuler')]
+    #[Route('/demandes/annuler/{id}', methods: ['POST'], name: 'demande_annuler')]
     public function cancelledRequest(
+        int $id,
+        Request $request,
         ReservationRepository $reservationRepo,
-        EntityManagerInterface $entityManager,
-        CrecheRepository $crecheRepository,
-        int $id
+        EntityManagerInterface $entityManager
     ): Response {
-        if (!$this->getUser()) {
-            return $this->redirectToRoute('app_home');
-        }
-        $creche = $crecheRepository->findOneBy(['user' => $this->getUser()]);
-        $reservation = $reservationRepo->findOneBy(['id' => $id, 'creche' => $creche]);
-        if (null === $reservation) {
+        return $this->changeRequestStatus($id, 'annulé', $request, $reservationRepo, $entityManager);
+    }
+
+    /**
+     * Only the nursery the request was sent to can change its status, and only with a valid token.
+     */
+    private function changeRequestStatus(
+        int $id,
+        string $status,
+        Request $request,
+        ReservationRepository $reservationRepo,
+        EntityManagerInterface $entityManager
+    ): Response {
+        $creche = $this->currentCreche();
+        $reservation = null === $creche ? null : $reservationRepo->findOneBy(['id' => $id, 'creche' => $creche]);
+        if (null === $creche || null === $reservation) {
             throw $this->createNotFoundException();
         }
-        $reservation->setStatus('annulé');
+        if (!$this->isCsrfTokenValid('request-status' . $id, (string) $request->request->get('_token'))) {
+            throw $this->createAccessDeniedException('Jeton de sécurité invalide.');
+        }
+
+        $reservation->setStatus($status);
         $entityManager->flush();
 
-        return $this->redirectToRoute('creche_demandes', ['id' => $creche->getId()]);
+        return $this->redirectToRoute('creche_demandes', ['id' => $creche->getId()], Response::HTTP_SEE_OTHER);
     }
 }

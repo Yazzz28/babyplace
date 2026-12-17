@@ -95,7 +95,7 @@
                 <div class="col-md-2 col_demandes">
                     <div class="row">
 							<div class="col s6 div-label_demandes">
-								<a href="{{ path('creche_demandes', {id:app.user.id}) }}" class="label-redirection_demandes mb-3">Voir la demande</a>
+								<a href="{{ path('creche_demandes', {id: app.user.creche.id}) }}" class="label-redirection_demandes mb-3">Voir la demande</a>
 							</div>
                     </div>
 				</div>
@@ -105,22 +105,22 @@
 
 <section class="widgets_dashboard">
         {# Agenda et photo de la crèche #}
-        <a href="{{ path('app_agenda', {id:app.user.id}) }}" style="background-image: url('{{ asset('build/images/marketing-de-votre-activite.png') }}')" class="div1_dashboard text-decoration-none">
+        <a href="{{ path('app_agenda', {id: app.user.creche.id}) }}" style="background-image: url('{{ asset('build/images/marketing-de-votre-activite.png') }}')" class="div1_dashboard text-decoration-none">
             <h5 class="agenda-widgets_dashboard">Agenda</h5>
         </a>
         <div class="div2_dashboard" style="background-image: url('{{ asset('build/images/image-card-creche.jpg') }}')">
             <div class="div-card-img-top_dashboard"></div>
         </div>
         {# Row des informations personnelles #}
-        <a href="{{ path('creche_edit_creche', {id: app.user.id}) }}" class="div3_dashboard text-decoration-none">
+        <a href="{{ path('creche_edit_creche', {id: app.user.creche.id}) }}" class="div3_dashboard text-decoration-none">
             <h5 class="title-widgets_dashboard">Infomation de la creche</h5>
             <p class="description-widgets_dashboard">Modifer les informations de la creche</p>
         </a>
-        <a href="{{ path('creche_edit_schedule', {id: app.user.id}) }}" class="div4_dashboard text-decoration-none">
+        <a href="{{ path('creche_edit_schedule', {id: app.user.creche.id}) }}" class="div4_dashboard text-decoration-none">
             <h5 class="title-widgets_dashboard">Jours d'ouverture</h5>
             <p class="description-widgets_dashboard">Modifier les jours d'ouverture</p>
         </a>
-         <a href="{{ path('creche_edit_photo', {id: app.user.id}) }}" class="div5_dashboard text-decoration-none">
+         <a href="{{ path('creche_edit_photo', {id: app.user.creche.id}) }}" class="div5_dashboard text-decoration-none">
             <h5 class="title-widgets_dashboard">Images de ma creche</h5>
             <p class="description-widgets_dashboard">Ajouter / Modifier des photos</p>
         </a>

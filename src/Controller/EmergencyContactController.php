@@ -49,11 +49,11 @@ class EmergencyContactController extends AbstractController
 
         return $this->render('emergency-contact/new.html.twig', [
             'emergency_contact' => $emergencyContact,
-            'form' => $form,
+            'formEmergency' => $form,
         ]);
     }
 
-    #[Route('/parent/{family_id/emergency/{emergency_id}', name: 'show', methods: ['GET'])]
+    #[Route('/parent/{family_id}/emergency/{emergency_id}', name: 'show', methods: ['GET'])]
     #[IsGranted(OwnerVoter::OWNER, subject: 'parent', statusCode: 404)]
     #[IsGranted(OwnerVoter::OWNER, subject: 'emergencyContact', statusCode: 404)]
     public function showEmergency(
@@ -66,7 +66,7 @@ class EmergencyContactController extends AbstractController
         ]);
     }
 
-    #[Route('parent/{family_id}/{emergency_id}/edit', name: 'edit', methods: ['GET', 'POST'])]
+    #[Route('/parent/{family_id}/emergency/{emergency_id}/edit', name: 'edit', methods: ['GET', 'POST'])]
     #[IsGranted(OwnerVoter::OWNER, subject: 'parent', statusCode: 404)]
     #[IsGranted(OwnerVoter::OWNER, subject: 'emergencyContact', statusCode: 404)]
     public function editEmergency(
@@ -85,11 +85,12 @@ class EmergencyContactController extends AbstractController
         }
 
         return $this->render('emergency-contact/edit.html.twig', [
-            'emergencyForm' => $form,
+            'emergency_contact' => $emergencyContact,
+            'formEmergency' => $form,
         ]);
     }
 
-    #[Route('parent/{family_id}/{emergency_id}/delete', name: 'delete', methods: ['POST'])]
+    #[Route('/parent/{family_id}/emergency/{emergency_id}/delete', name: 'delete', methods: ['POST'])]
     #[IsGranted(OwnerVoter::OWNER, subject: 'parent', statusCode: 404)]
     #[IsGranted(OwnerVoter::OWNER, subject: 'emergencyContact', statusCode: 404)]
     public function deleteEmergency(

@@ -82,45 +82,16 @@ class FamilyController extends AbstractController
 
             $this->addFlash('familySuccess', 'Vos informations personnelles ont bien été mises à jour.');
 
-            return $this->redirectToRoute('parent_menu');
+            return $this->redirectToRoute('parent_menu', ['id' => $family->getId()]);
         }
-        $this->addFlash('familyFail', 'Il y a eu un problème dans la modification de vos informations.');
+        if ($form->isSubmitted()) {
+            $this->addFlash('familyFail', 'Il y a eu un problème dans la modification de vos informations.');
+        }
 
         return $this->render('parent/personal-infos.html.twig', [
             'formFamily' => $form,
             'family' => $family,
         ]);
-    }
-
-    //Voir le profil parent
-    #[Route('/{id}/profil', methods: ['GET'], name: 'profil')]
-    #[IsGranted(OwnerVoter::OWNER, subject: 'family', statusCode: 404)]
-    public function showProfil(Family $family): Response
-    {
-        return $this->render('parent/parent-profil.html.twig', [
-            'parent' => $family,
-        ]);
-    }
-    //Il faudrait qu'on édite cette méthode de façon à la link avec user,
-    //de cette façon, le compte serait supprimé. Donc renvoi à la page d'accueil.
-    #[Route('/{id}', name: 'delete', methods: ['POST'])]
-    #[IsGranted(OwnerVoter::OWNER, subject: 'family', statusCode: 404)]
-    public function deleteParent(
-        Request $request,
-        Family $family,
-        User $user,
-        EntityManagerInterface $entityManager
-    ): Response {
-        if (
-            $this->isCsrfTokenValid('delete' . $family->getId() .
-                '_' . $user->getId(), $request->request->get('_token'))
-        ) {
-            $entityManager->remove($family);
-            $entityManager->remove($user);
-            $entityManager->flush();
-        }
-
-        return $this->redirectToRoute('family_index', [], Response::HTTP_SEE_OTHER);
     }
 
     #[Route('/{id}/menu-parent', name: 'menu', methods: ['GET', 'POST'])]
@@ -251,11 +222,14 @@ class FamilyController extends AbstractController
         return $this->redirectToRoute('parent_results', ['id' => $this->getUser()->getFamily()->getId()]);
     }*/
 
-    #[Route('/reservations/{id}', name: 'reservations')]
+    #[Route('/reservations/{id}', name: 'reservations', methods: ['POST'])]
     public function reservations(
         EntityManagerInterface $entityManager,
         Request $request
     ): Response {
+        if (!$this->isCsrfTokenValid('reservation', (string) $request->request->get('_token'))) {
+            throw $this->createAccessDeniedException('Jeton de sécurité invalide.');
+        }
         // Récupérer les données du formulaire
         $crecheId = $request->request->get('creche');
         $childId = $request->request->get('child');

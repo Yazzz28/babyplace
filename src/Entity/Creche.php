@@ -81,7 +81,7 @@ class Creche
     #[ORM\OneToMany(mappedBy: 'creche', targetEntity: Reservation::class)]
     private Collection $reservations;
 
-    #[ORM\OneToMany(mappedBy: 'Creche', targetEntity: Calendar::class)]
+    #[ORM\OneToMany(mappedBy: 'creche', targetEntity: Calendar::class)]
     private Collection $calendars;
 
     public function __construct()

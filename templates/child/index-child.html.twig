@@ -39,8 +39,8 @@
                 <td>{{ child.vaccine }}</td>
                 <td>{{ child.insurance }}</td>
                 <td>
-                    <a href="{{ path('child_show', {'id': child.id}) }}">show</a>
-                    <a href="{{ path('child_edit', {'id': child.id}) }}">edit</a>
+                    <a href="{{ path('child_show', {'family_id': child.family.id, 'child_id': child.id}) }}">show</a>
+                    <a href="{{ path('child_edit', {'family_id': child.family.id, 'child_id': child.id}) }}">edit</a>
                 </td>
             </tr>
         {% else %}
@@ -51,5 +51,5 @@
         </tbody>
     </table>
 
-    <a href="{{ path('child_new') }}">Create new</a>
+    <a href="{{ path('child_new', {'family_id': app.user.family.id}) }}">Create new</a>
 {% endblock %}

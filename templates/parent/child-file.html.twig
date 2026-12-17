@@ -36,7 +36,7 @@
             </nav>
             <div class="div-btn-parents_dossiers-inscriptions">
                 <a href="{{ path('parent_dossiers-parents') }}" class="btn-parents_dossiers-enfants">Parents</a>
-                <a href="{{ path('parent_dossiers-inscriptions') }}" class="btn-enfants_dossiers-enfants">Enfants</a>
+                <a href="{{ path('parent_dossiers-inscriptions', {'family_id': app.user.family.id}) }}" class="btn-enfants_dossiers-enfants">Enfants</a>
             </div>
         </header>
         {% block body %}
@@ -45,7 +45,7 @@
                 <h5 class="subtitle_dossiers-enfants mb-3">Dossiers enfants</h5>
                 <p class="label_dossiers-enfants">Élise</p>
 
-                {% include 'components/FormComponent.html.twig' %}
+                {{ component('FormComponent') }}
             </div>
         </section>
         <script>
