@@ -25,7 +25,7 @@ class FamilyType extends AbstractType
                 'class' => 'form-control',
                 ],
                 'constraints' => [
-                    new notBlank(['message' => 'Veuillez indiquer votre nom de famille.'])
+                    new NotBlank(message: 'Veuillez indiquer votre nom de famille.')
                 ]
             ])
             ->add('firstname', TextType::class, [
@@ -35,7 +35,7 @@ class FamilyType extends AbstractType
                 'class' => 'form-control',
                 ],
                 'constraints' => [
-                    new notBlank(['message' => 'Veuillez indiquer votre prénom.'])
+                    new NotBlank(message: 'Veuillez indiquer votre prénom.')
                 ]
             ])
             ->add('address', TextType::class, [
@@ -45,7 +45,7 @@ class FamilyType extends AbstractType
                 'class' => 'form-control',
                 ],
                 'constraints' => [
-                    new notBlank(['message' => 'Veuillez ajouter une adresse valide.'])
+                    new NotBlank(message: 'Veuillez ajouter une adresse valide.')
                 ]
             ])
             ->add('postalCode', TextType::class, [
@@ -55,9 +55,12 @@ class FamilyType extends AbstractType
                 'class' => 'form-control',
                 ],
                 'constraints' => [
-                    new notBlank(['message' => 'Veuillez inscrire votre code postal.']),
-                    new Length(['min' => 5, 'max' => 5,
-                    'exactMessage' => 'Le code postal doit être composé de 5 chiffres.'])
+                    new NotBlank(message: 'Veuillez inscrire votre code postal.'),
+                    new Length(
+                        min: 5,
+                        max: 5,
+                        exactMessage: 'Le code postal doit être composé de 5 chiffres.',
+                    )
                 ]
             ])
             ->add('city', TextType::class, [
@@ -67,7 +70,7 @@ class FamilyType extends AbstractType
                 'class' => 'form-control',
                 ],
                 'constraints' => [
-                    new notBlank(['message' => 'Veuillez ajouter votre ville.'])
+                    new NotBlank(message: 'Veuillez ajouter votre ville.')
                 ]
             ])
             ->add('phone', TelType::class, [
@@ -77,7 +80,7 @@ class FamilyType extends AbstractType
                 'class' => 'form-control',
                 ],
                 'constraints' => [
-                    new notBlank(['message' => 'Veuillez saisir votre numéro de téléphone valide.'])
+                    new NotBlank(message: 'Veuillez saisir votre numéro de téléphone valide.')
                 ]
             ])
             /*->add('administration', EntityType::class, [

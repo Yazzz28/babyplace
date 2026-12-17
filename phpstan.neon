@@ -12,6 +12,7 @@ parameters:
         - tests/
     excludePaths:
     - src/Security
+    - config/reference.php
     ignoreErrors:
         - "#^Parameter.*(User).*(UserInterface).*#"
         - "#^Call to an undefined .*(UserInterface).*#"

@@ -39,12 +39,12 @@ class ChildType extends AbstractType
                     'placeholder' => 'Prénom',
                     ],
                 'constraints' => [
-                    new NotBlank(['message' => 'Veuillez indiquer le prénom de votre enfant.']),
-                    new Length([
-                        'min' => 2,
-                        'minMessage' => 'Le prénom de votre enfant doit être composé
-                         d\'au moins {{ limit }} caractères.'
-                    ])
+                    new NotBlank(message: 'Veuillez indiquer le prénom de votre enfant.'),
+                    new Length(
+                        min: 2,
+                        minMessage: 'Le prénom de votre enfant doit être composé
+                         d\'au moins {{ limit }} caractères.',
+                    )
                 ]
             ])
             ->add('childLastname', TextType::class, [
@@ -53,22 +53,23 @@ class ChildType extends AbstractType
                 'placeholder' => 'Nom de famille',
                 ],
                 'constraints' => [
-                    new NotBlank(['message' => 'Veuillez indiquer le nom de famille de votre enfant.']),
-                    new Length([
-                        'min' => 2,
-                        'minMessage' => 'Le prénom doit être composé d\'au moins {{ limit }} caractères.'
-                    ])
+                    new NotBlank(message: 'Veuillez indiquer le nom de famille de votre enfant.'),
+                    new Length(
+                        min: 2,
+                        minMessage: 'Le prénom doit être composé d\'au moins {{ limit }} caractères.',
+                    )
                 ]
             ])
             // Date de naissance
             ->add('birthdate', DateType::class, [
                 'widget' => 'choice',
+                'input' => 'datetime_immutable',
                 'label' => false,
                 'attr' => [
                     'placeholder' => 'Date de naissance',
                 ],
                 'constraints' => [
-                    new NotBlank(['message' => 'Veuillez indiquer la date de naissance de votre enfant.']),
+                    new NotBlank(message: 'Veuillez indiquer la date de naissance de votre enfant.'),
                 ]
             ])
             ->add('isWalking', ChoiceType::class, [
@@ -95,7 +96,7 @@ class ChildType extends AbstractType
                         'Non' => false,
                     ]
                 /*'constraints' => [
-                    new NotBlank(['message' => 'Veuillez préciser la situation de votre enfant.']),
+                    new NotBlank(message: 'Veuillez préciser la situation de votre enfant.'),
                 ]*/
             ])
             ->addDependent(
@@ -129,7 +130,7 @@ class ChildType extends AbstractType
                     'class' => 'form-control',
                 ],
                 'constraints' => [
-                    new NotBlank(['message' => 'Veuillez indiquer le Prénom et NOM de votre docteur.']),
+                    new NotBlank(message: 'Veuillez indiquer le Prénom et NOM de votre docteur.'),
                 ]
             ])
             ->add('vaccineFile', VichFileType::class, [

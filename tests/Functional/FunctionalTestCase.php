@@ -40,7 +40,11 @@ abstract class FunctionalTestCase extends WebTestCase
 
         $schemaTool = new SchemaTool($this->entityManager);
         $metadata = $this->entityManager->getMetadataFactory()->getAllMetadata();
+        // dropSchema() ignores failed statements: without this, a foreign key can leave a table behind.
+        $connection = $this->entityManager->getConnection();
+        $connection->executeStatement('SET FOREIGN_KEY_CHECKS = 0');
         $schemaTool->dropSchema($metadata);
+        $connection->executeStatement('SET FOREIGN_KEY_CHECKS = 1');
         $schemaTool->createSchema($metadata);
 
         foreach (['A', 'B'] as $key) {
@@ -116,7 +120,7 @@ abstract class FunctionalTestCase extends WebTestCase
                 'json', 'array', 'simple_array' => [],
                 'date', 'datetime', 'datetimetz', 'time' => new DateTime('2026-01-05 09:00'),
                 'date_immutable', 'datetime_immutable' => new DateTimeImmutable('2026-01-05 09:00'),
-                default => substr('t' . $field, 0, (int) ($metadata->getFieldMapping($field)['length'] ?? 255)),
+                default => substr('t' . $field, 0, (int) ($metadata->getFieldMapping($field)->length ?? 255)),
             };
         }
 

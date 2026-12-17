@@ -10,8 +10,7 @@ use Doctrine\ORM\Mapping as ORM;
 use Symfony\Component\HttpFoundation\File\File;
 use Vich\UploaderBundle\Mapping\Attribute as Vich;
 use Symfony\Component\Validator\Constraints as Assert;
-use DateTimeInterface;
-use DateTime;
+use DateTimeImmutable;
 
 #[ORM\Entity(repositoryClass: ChildRepository::class)]
 #[Vich\Uploadable]
@@ -28,8 +27,8 @@ class Child
     #[ORM\Column(length: 100)]
     private ?string $childLastname = null;
 
-    #[ORM\Column(type: Types::DATE_MUTABLE, nullable:true)]
-    private ?DateTimeInterface $birthdate = null;
+    #[ORM\Column(type: Types::DATE_IMMUTABLE, nullable:true)]
+    private ?DateTimeImmutable $birthdate = null;
 
     #[ORM\Column]
     private ?bool $isWalking = null;
@@ -88,8 +87,8 @@ class Child
     )]
     private ?File $insuranceFile = null;
 
-    #[ORM\Column(type: Types::DATETIME_MUTABLE, nullable: true)]
-    private ?DatetimeInterface $updatedAt = null;
+    #[ORM\Column(type: Types::DATETIME_IMMUTABLE, nullable: true)]
+    private ?DateTimeImmutable $updatedAt = null;
 
     #[ORM\ManyToOne(inversedBy: 'children')]
     #[ORM\JoinColumn(nullable: false)]
@@ -136,12 +135,12 @@ class Child
         return $this;
     }
 
-    public function getBirthdate(): ?DateTimeInterface
+    public function getBirthdate(): ?DateTimeImmutable
     {
         return $this->birthdate;
     }
 
-    public function setBirthdate(?DateTimeInterface $birthdate): static
+    public function setBirthdate(?DateTimeImmutable $birthdate): static
     {
         $this->birthdate = $birthdate;
 
@@ -297,7 +296,7 @@ class Child
     {
         $this->birthCertificateFile = $birthCertificateFile;
         if ($birthCertificateFile) {
-            $this->updatedAt = new DateTime('now');
+            $this->updatedAt = new DateTimeImmutable();
         }
         return $this;
     }
@@ -319,7 +318,7 @@ class Child
     {
         $this->vaccineFile = $vaccineFile;
         if ($vaccineFile) {
-            $this->updatedAt = new DateTime('now');
+            $this->updatedAt = new DateTimeImmutable();
         }
         return $this;
     }
@@ -341,7 +340,7 @@ class Child
     {
         $this->insuranceFile = $insuranceFile;
         if ($insuranceFile) {
-            $this->updatedAt = new DateTime('now');
+            $this->updatedAt = new DateTimeImmutable();
         }
         return $this;
     }
@@ -349,7 +348,7 @@ class Child
     /**
      * Get the value of updatedAt
      */
-    public function getUpdatedAt(): ?DatetimeInterface
+    public function getUpdatedAt(): ?DateTimeImmutable
     {
         return $this->updatedAt;
     }
@@ -359,7 +358,7 @@ class Child
      *
      * @return  self
      */
-    public function setUpdatedAt(?DatetimeInterface $updatedAt)
+    public function setUpdatedAt(?DateTimeImmutable $updatedAt)
     {
         $this->updatedAt = $updatedAt;
 

@@ -2,8 +2,7 @@
 
 namespace App\Entity;
 
-use DateTime;
-use DateTimeInterface;
+use DateTimeImmutable;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 use App\Repository\TeamRepository;
@@ -41,8 +40,8 @@ class Team
     #[Vich\UploadableField(mapping: 'team_file', fileNameProperty: 'photo')]
     private ?File $teamAvatarFile = null;
 
-    #[ORM\Column(type: Types::DATETIME_MUTABLE, nullable: true)]
-    private ?DatetimeInterface $updatedAt = null;
+    #[ORM\Column(type: Types::DATETIME_IMMUTABLE, nullable: true)]
+    private ?DateTimeImmutable $updatedAt = null;
 
     #[ORM\ManyToOne(inversedBy: 'teams', cascade: ['persist', 'remove'])]
     #[ORM\JoinColumn(nullable: false)]
@@ -118,7 +117,7 @@ class Team
     {
         $this->teamAvatarFile = $image;
         if ($image) {
-            $this->updatedAt = new DateTime('now');
+            $this->updatedAt = new DateTimeImmutable();
         }
         return $this;
     }
@@ -128,12 +127,12 @@ class Team
         return $this->teamAvatarFile;
     }
 
-    public function getUpdatedAt(): ?DatetimeInterface
+    public function getUpdatedAt(): ?DateTimeImmutable
     {
         return $this->updatedAt;
     }
 
-    public function setUpdatedAt(DateTimeInterface $updatedAt): static
+    public function setUpdatedAt(DateTimeImmutable $updatedAt): static
     {
         $this->updatedAt = $updatedAt;
 

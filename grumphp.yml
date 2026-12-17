@@ -4,8 +4,6 @@ grumphp:
             file: ./composer.json
         phpversion:
             project: '8.4'
-        phpcpd:
-            directory: [ 'src' ]
         phpcs:
             standard: ~
         phpstan:

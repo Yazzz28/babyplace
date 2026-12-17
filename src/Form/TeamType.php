@@ -22,9 +22,9 @@ class TeamType extends AbstractType
                     'class' => 'form-control',
                 ],
                 'constraints' => [
-                    new NotBlank([
-                        'message' => 'Veuillez saisir le prenom.',
-                    ]),
+                    new NotBlank(
+                        message: 'Veuillez saisir le prenom.',
+                    ),
                 ],
             ])
             ->add('teamLastname', TextType::class, [
@@ -34,9 +34,9 @@ class TeamType extends AbstractType
                     'class' => 'form-control',
                 ],
                 'constraints' => [
-                    new NotBlank([
-                        'message' => 'Veuillez saisir le nom.',
-                    ]),
+                    new NotBlank(
+                        message: 'Veuillez saisir le nom.',
+                    ),
                 ],
             ])
             ->add('fonction', TextType::class, [
@@ -46,9 +46,9 @@ class TeamType extends AbstractType
                     'class' => 'form-control',
                 ],
                 'constraints' => [
-                    new NotBlank([
-                        'message' => 'Veuillez saisir la fonction.',
-                    ]),
+                    new NotBlank(
+                        message: 'Veuillez saisir la fonction.',
+                    ),
                 ],
             ])
             ->add('teamAvatarFile', VichFileType::class, [

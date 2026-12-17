@@ -4,6 +4,7 @@ namespace App\Controller;
 
 use App\Entity\User;
 use App\Entity\Creche;
+use App\Entity\Schedule;
 use App\Entity\Team;
 use App\Form\PhotoType;
 use App\Form\TeamType;
@@ -19,7 +20,7 @@ use App\Repository\ReservationRepository;
 use App\Repository\AdministrationRepository;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
-use Symfony\Component\Routing\Annotation\Route;
+use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Bridge\Doctrine\Attribute\MapEntity;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use App\Security\Voter\OwnerVoter;
@@ -130,13 +131,13 @@ class CrecheController extends AbstractController
     #[IsGranted(OwnerVoter::OWNER, subject: 'creche', statusCode: 404)]
     public function editSchedule(Creche $creche, Request $request, EntityManagerInterface $entityManager): Response
     {
-        if (!$this->getUser()) {
-            return $this->redirectToRoute('app_home');
-        }
-        $form = $this->createForm(ScheduleType::class, $creche->getSchedule());
+        // A nursery has at most one schedule: created on first save.
+        $schedule = $creche->getSchedule() ?? (new Schedule())->setCreche($creche);
+        $form = $this->createForm(ScheduleType::class, $schedule);
         $form->handleRequest($request);
 
         if ($form->isSubmitted() && $form->isValid()) {
+            $entityManager->persist($schedule);
             $entityManager->flush();
 
             return $this->redirectToRoute('creche_edit_index', ['id' => $creche->getId()]);

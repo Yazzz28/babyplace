@@ -25,13 +25,13 @@ class Calendar
     )]
     private ?string $title = null;
 
-    #[ORM\Column(type: Types::DATETIME_MUTABLE)]
+    #[ORM\Column(type: Types::DATETIME_IMMUTABLE)]
     #[Assert\NotNull(message:"La date de début ne peut pas être vide")]
-    private ?\DateTimeInterface $start = null;
+    private ?\DateTimeImmutable $start = null;
 
-    #[ORM\Column(type: Types::DATETIME_MUTABLE)]
+    #[ORM\Column(type: Types::DATETIME_IMMUTABLE)]
     #[Assert\NotNull(message:"La date de fin ne peut pas être vide")]
-    private ?\DateTimeInterface $end = null;
+    private ?\DateTimeImmutable $end = null;
 
     #[ORM\Column(type: Types::TEXT)]
     private ?string $description = null;
@@ -76,24 +76,24 @@ class Calendar
         return $this;
     }
 
-    public function getStart(): ?\DateTimeInterface
+    public function getStart(): ?\DateTimeImmutable
     {
         return $this->start;
     }
 
-    public function setStart(\DateTimeInterface $start): static
+    public function setStart(\DateTimeImmutable $start): static
     {
         $this->start = $start;
 
         return $this;
     }
 
-    public function getEnd(): ?\DateTimeInterface
+    public function getEnd(): ?\DateTimeImmutable
     {
         return $this->end;
     }
 
-    public function setEnd(\DateTimeInterface $end): static
+    public function setEnd(\DateTimeImmutable $end): static
     {
         $this->end = $end;
 

@@ -23,27 +23,27 @@ class ScheduleType extends AbstractType
                 'placeholder' => 'Jour',
                 'choices' => Schedule::DAYS,
                 'constraints' => [
-                    new NotBlank([
-                        'message' => 'Veuillez selectionner un jour.',
-                    ]),
+                    new NotBlank(
+                        message: 'Veuillez selectionner un jour.',
+                    ),
                 ],
             ])
             ->add('openingHours', TextType::class, [
                 'label' => false,
                 'attr' => ['class' => 'form-text_informations-personnelles-creche'],
                 'constraints' => [
-                    new NotBlank([
-                        'message' => 'Veuillez selectionner une heure d\'ouverture.',
-                    ]),
+                    new NotBlank(
+                        message: 'Veuillez selectionner une heure d\'ouverture.',
+                    ),
                 ],
             ])
             ->add('closingHours', TextType::class, [
                 'label' => false,
                 'attr' => ['class' => 'form-text_informations-personnelles-creche'],
                 'constraints' => [
-                    new NotBlank([
-                        'message' => 'Veuillez selectionner une heure de fermeture.',
-                    ]),
+                    new NotBlank(
+                        message: 'Veuillez selectionner une heure de fermeture.',
+                    ),
                 ],
             ]);
     }

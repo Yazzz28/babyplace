@@ -26,6 +26,7 @@ class CalendarType extends AbstractType
             ->add('start', DateTimeType::class, [
                 'label' => 'Horaire de début',
                 'date_widget' => 'single_text',
+                'input' => 'datetime_immutable',
                 'attr' => [
                     'class' => 'form-control',
                 ],
@@ -33,6 +34,7 @@ class CalendarType extends AbstractType
             ->add('end', DateTimeType::class, [
                 'label' => 'Horaire de fin',
                 'date_widget' => 'single_text',
+                'input' => 'datetime_immutable',
                 'attr' => [
                     'class' => 'form-control',
                 ],

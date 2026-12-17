@@ -12,8 +12,7 @@ use Vich\UploaderBundle\Mapping\Attribute as Vich;
 use Vich\UplaodableField;
 use Symfony\Component\Validator\Constraints as Assert;
 use Doctrine\DBAL\Types\Types;
-use DateTimeInterface;
-use DateTime;
+use DateTimeImmutable;
 
 #[ORM\Entity(repositoryClass: AdministrationRepository::class)]
 #[Vich\Uploadable]
@@ -143,8 +142,8 @@ class Administration
     )]
     private ?File $divorceDecreeFile = null;
 
-    #[ORM\Column(type: Types::DATETIME_MUTABLE, nullable: true)]
-    private ?DatetimeInterface $updatedAt = null;
+    #[ORM\Column(type: Types::DATETIME_IMMUTABLE, nullable: true)]
+    private ?DateTimeImmutable $updatedAt = null;
 
     #[ORM\OneToOne(inversedBy: 'administration', cascade: ['persist', 'remove'])]
     #[ORM\JoinColumn(nullable: false)]
@@ -184,7 +183,7 @@ class Administration
     {
         $this-> familyIncomeFile = $image;
         if ($image) {
-            $this->updatedAt = new DateTime('now');
+            $this->updatedAt = new DateTimeImmutable();
         }
 
         return $this;
@@ -211,7 +210,7 @@ class Administration
     {
         $this-> taxReturnFile = $image;
         if ($image) {
-            $this->updatedAt = new DateTime('now');
+            $this->updatedAt = new DateTimeImmutable();
         }
 
         return $this;
@@ -262,7 +261,7 @@ class Administration
     {
         $this-> residencyProofFile = $image;
         if ($image) {
-            $this->updatedAt = new DateTime('now');
+            $this->updatedAt = new DateTimeImmutable();
         }
 
         return $this;
@@ -289,7 +288,7 @@ class Administration
     {
         $this-> statusProofFile = $image;
         if ($image) {
-            $this->updatedAt = new DateTime('now');
+            $this->updatedAt = new DateTimeImmutable();
         }
 
         return $this;
@@ -328,7 +327,7 @@ class Administration
     {
         $this-> dischargeFile = $image;
         if ($image) {
-            $this->updatedAt = new DateTime('now');
+            $this->updatedAt = new DateTimeImmutable();
         }
 
         return $this;
@@ -355,7 +354,7 @@ class Administration
     {
         $this-> familyRecordFile = $image;
         if ($image) {
-            $this->updatedAt = new DateTime('now');
+            $this->updatedAt = new DateTimeImmutable();
         }
 
         return $this;
@@ -382,7 +381,7 @@ class Administration
     {
         $this-> divorceDecreeFile = $image;
         if ($image) {
-            $this->updatedAt = new DateTime('now');
+            $this->updatedAt = new DateTimeImmutable();
         }
 
         return $this;

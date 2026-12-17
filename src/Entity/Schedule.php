@@ -35,7 +35,7 @@ class Schedule
     #[Assert\NotBlank(message: 'Veuillez renseigner les horaires de fermeture de la crèche')]
     private ?string $closingHours = null;
 
-    #[ORM\ManyToOne(inversedBy: 'schedule', cascade: ['persist', 'remove'])]
+    #[ORM\OneToOne(inversedBy: 'schedule')]
     #[ORM\JoinColumn(nullable: false)]
     private ?Creche $creche = null;
 

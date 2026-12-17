@@ -2,6 +2,7 @@
 
 namespace App\DataFixtures;
 
+use DateTimeImmutable;
 use App\Entity\Creche;
 use Faker\Factory;
 use App\Entity\Calendar;
@@ -24,8 +25,8 @@ class CalendarFixtures extends Fixture implements DependentFixtureInterface
             $startDate = $faker->dateTimeThisMonth();
             $endDate = $faker->dateTimeBetween($startDate, $startDate->format('Y-m-d H:i:s') . ' +7 days');
 
-            $calendar->setStart($startDate);
-            $calendar->setEnd($endDate);
+            $calendar->setStart(DateTimeImmutable::createFromMutable($startDate));
+            $calendar->setEnd(DateTimeImmutable::createFromMutable($endDate));
             $calendar->setDescription($faker->text());
             $calendar->setAllDay($faker->boolean());
             $calendar->setBackgroundColor($faker->hexColor());
