@@ -8,7 +8,7 @@ use App\Repository\PhotoRepository;
 use Doctrine\ORM\Mapping as ORM;
 use Doctrine\DBAL\Types\Types;
 use Symfony\Component\HttpFoundation\File\File;
-use Vich\UploaderBundle\Mapping\Annotation as Vich;
+use Vich\UploaderBundle\Mapping\Attribute as Vich;
 
 #[ORM\Entity(repositoryClass: PhotoRepository::class)]
 #[Vich\Uploadable]
@@ -63,7 +63,7 @@ class Photo
     /**
      * Get the value of picturesFile
      */
-    public function setPicturesFile(File $pictures = null): static
+    public function setPicturesFile(?File $pictures = null): static
     {
         $this->picturesFile = $pictures;
         if ($pictures) {

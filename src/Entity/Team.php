@@ -9,7 +9,7 @@ use Doctrine\ORM\Mapping as ORM;
 use App\Repository\TeamRepository;
 use Symfony\Component\HttpFoundation\File\File;
 use Symfony\Component\Validator\Constraints as Assert;
-use Vich\UploaderBundle\Mapping\Annotation as Vich;
+use Vich\UploaderBundle\Mapping\Attribute as Vich;
 
 #[ORM\Entity(repositoryClass: TeamRepository::class)]
 #[Vich\Uploadable]
@@ -114,7 +114,7 @@ class Team
     }
 
 
-    public function setTeamAvatarFile(File $image = null): Team
+    public function setTeamAvatarFile(?File $image = null): Team
     {
         $this->teamAvatarFile = $image;
         if ($image) {

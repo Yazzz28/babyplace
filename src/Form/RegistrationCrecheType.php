@@ -58,7 +58,7 @@ class RegistrationCrecheType extends AbstractType
             ]);
     }
 
-    public function configureOptions(OptionsResolver $resolver)
+    public function configureOptions(OptionsResolver $resolver): void
     {
         $resolver->setDefaults([
             'data_class' => null, // This is important to allow handling multiple forms
