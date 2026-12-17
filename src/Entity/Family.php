@@ -64,7 +64,7 @@ class Family
     #[ORM\OneToMany(mappedBy: 'family', targetEntity: Reservation::class)]
     private Collection $reservations;
 
-    #[ORM\OneToOne(cascade: ['persist', 'remove'])]
+    #[ORM\OneToOne(inversedBy: 'family', cascade: ['persist', 'remove'])]
     #[ORM\JoinColumn(nullable: false)]
     private ?User $user = null;
 

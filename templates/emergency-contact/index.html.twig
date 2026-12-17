@@ -23,8 +23,8 @@
                 <td>{{ emergency_contact.lastname }}</td>
                 <td>{{ emergency_contact.phoneContact }}</td>
                 <td>
-                    <a href="{{ path('emergency_show', {'id': emergency_contact.id}) }}">show</a>
-                    <a href="{{ path('emergency_edit', {'id': emergency_contact.id}) }}">edit</a>
+                    <a href="{{ path('emergency_show', {'family_id': emergency_contact.family.id, 'emergency_id': emergency_contact.id}) }}">show</a>
+                    <a href="{{ path('emergency_edit', {'family_id': emergency_contact.family.id, 'emergency_id': emergency_contact.id}) }}">edit</a>
                 </td>
             </tr>
         {% else %}

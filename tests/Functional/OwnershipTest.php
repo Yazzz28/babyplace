@@ -2,68 +2,14 @@
 
 namespace App\Tests\Functional;
 
-use App\Entity\Calendar;
-use App\Entity\Child;
-use App\Entity\Creche;
-use App\Entity\Family;
 use App\Entity\Reservation;
-use App\Entity\User;
-use DateTime;
-use DateTimeImmutable;
-use ReflectionProperty;
-use Doctrine\ORM\EntityManagerInterface;
-use Doctrine\ORM\Tools\SchemaTool;
-use Symfony\Bundle\FrameworkBundle\KernelBrowser;
-use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 
 /**
  * An account must never reach another account's family, children,
  * nursery or reservations (IDOR).
  */
-final class OwnershipTest extends WebTestCase
+final class OwnershipTest extends FunctionalTestCase
 {
-    private KernelBrowser $client;
-    private EntityManagerInterface $entityManager;
-
-    /** @var array<string, object> */
-    private array $data = [];
-
-    protected function setUp(): void
-    {
-        $this->client = self::createClient();
-        $this->entityManager = self::getContainer()->get(EntityManagerInterface::class);
-
-        $schemaTool = new SchemaTool($this->entityManager);
-        $metadata = $this->entityManager->getMetadataFactory()->getAllMetadata();
-        $schemaTool->dropSchema($metadata);
-        $schemaTool->createSchema($metadata);
-
-        foreach (['A', 'B'] as $key) {
-            $parent = $this->user("parent$key@test.local", 'ROLE_PARENT');
-            $family = $this->fill(new Family(), ['user' => $parent]);
-            $child = $this->fill(new Child(), ['family' => $family]);
-
-            $nurseryUser = $this->user("creche$key@test.local", 'ROLE_CRECHE');
-            $creche = $this->fill(new Creche(), ['user' => $nurseryUser]);
-            $calendar = $this->fill(new Calendar(), ['creche' => $creche]);
-
-            $this->data += [
-                "parent$key" => $parent, "family$key" => $family, "child$key" => $child,
-                "crecheUser$key" => $nurseryUser, "creche$key" => $creche, "calendar$key" => $calendar,
-            ];
-        }
-
-        $reservation = $this->fill(new Reservation(), [
-            'family' => $this->data['familyA'],
-            'creche' => $this->data['crecheA'],
-            'child' => $this->data['childA'],
-            'status' => 'en attente',
-        ]);
-        $this->data['reservationA'] = $reservation;
-
-        $this->entityManager->flush();
-    }
-
     public function testParentCannotOpenAnotherFamilysChild(): void
     {
         $this->client->loginUser($this->data['parentB']);
@@ -109,7 +55,9 @@ final class OwnershipTest extends WebTestCase
     public function testNurseryCannotAcceptAnotherNurserysRequest(): void
     {
         $this->client->loginUser($this->data['crecheUserB']);
-        $this->client->request('GET', '/creche/demandes/accepter/' . $this->data['reservationA']->getId());
+        $this->client->request('POST', '/creche/demandes/accepter/' . $this->id('reservationA'), [
+            '_token' => 'any',
+        ]);
 
         self::assertResponseStatusCodeSame(404);
         self::assertSame('en attente', $this->reloadedReservationStatus());
@@ -118,10 +66,31 @@ final class OwnershipTest extends WebTestCase
     public function testNurseryCanAcceptOwnRequest(): void
     {
         $this->client->loginUser($this->data['crecheUserA']);
-        $this->client->request('GET', '/creche/demandes/accepter/' . $this->data['reservationA']->getId());
+        $crawler = $this->client->request('GET', '/creche/requests/' . $this->id('crecheA'));
+        $this->client->submit($crawler->selectButton('Accepter')->form());
 
-        self::assertResponseRedirects();
+        self::assertResponseRedirects('/creche/requests/' . $this->id('crecheA'));
         self::assertSame('accepté', $this->reloadedReservationStatus());
+    }
+
+    public function testRequestStatusCannotChangeWithGetRequest(): void
+    {
+        $this->client->loginUser($this->data['crecheUserA']);
+        $this->client->request('GET', '/creche/demandes/accepter/' . $this->id('reservationA'));
+
+        self::assertResponseStatusCodeSame(405);
+        self::assertSame('en attente', $this->reloadedReservationStatus());
+    }
+
+    public function testRequestStatusCannotChangeWithoutValidToken(): void
+    {
+        $this->client->loginUser($this->data['crecheUserA']);
+        $this->client->request('POST', '/creche/demandes/refuser/' . $this->id('reservationA'), [
+            '_token' => 'forged',
+        ]);
+
+        self::assertResponseStatusCodeSame(403);
+        self::assertSame('en attente', $this->reloadedReservationStatus());
     }
 
     public function testNurseryCannotEditAnotherNursery(): void
@@ -162,52 +131,5 @@ final class OwnershipTest extends WebTestCase
         $this->entityManager->clear();
 
         return $this->entityManager->find(Reservation::class, $this->data['reservationA']->getId())?->getStatus();
-    }
-
-    private function user(string $email, string $role): User
-    {
-        return $this->fill(new User(), [
-            'email' => $email,
-            'roles' => [$role],
-            'password' => 'not-used',
-            'isVerified' => true,
-        ]);
-    }
-
-    /**
-     * Sets the given values, fills every other non-nullable column with a dummy value, persists.
-     *
-     * @template T of object
-     * @param T $entity
-     * @param array<string, mixed> $values
-     * @return T
-     */
-    private function fill(object $entity, array $values): object
-    {
-        $metadata = $this->entityManager->getClassMetadata($entity::class);
-
-        foreach ($metadata->getFieldNames() as $field) {
-            if ($metadata->isIdentifier($field) || array_key_exists($field, $values) || $metadata->isNullable($field)) {
-                continue;
-            }
-            $values[$field] = match ($metadata->getTypeOfField($field)) {
-                'integer', 'smallint', 'bigint' => 1,
-                'boolean' => false,
-                'float', 'decimal' => 1.0,
-                'json', 'array', 'simple_array' => [],
-                'date', 'datetime', 'datetimetz', 'time' => new DateTime('2026-01-05 09:00'),
-                'date_immutable', 'datetime_immutable' => new DateTimeImmutable('2026-01-05 09:00'),
-                default => substr('t' . $field, 0, (int) ($metadata->getFieldMapping($field)['length'] ?? 255)),
-            };
-        }
-
-        foreach ($values as $property => $value) {
-            $reflection = new ReflectionProperty($entity, $property);
-            $reflection->setValue($entity, $value);
-        }
-
-        $this->entityManager->persist($entity);
-
-        return $entity;
     }
 }

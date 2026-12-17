@@ -1,12 +1,22 @@
 {% extends "dashboard-creche.html.twig" %}
 
-{% block title %}Edit team Creche{% endblock %}
+{% block title %}Équipe de la crèche{% endblock %}
 
 {% block content %}
-    <h1>Edit Team</h1>
-    	<a href="javascript: history.go(-1)">Retour</a>
+    <h1>Équipe</h1>
+    <a href="{{ path('creche_edit_index', {id: app.user.creche.id}) }}">Retour</a>
+
+    <ul class="list-unstyled my-3">
+        {% for member in team %}
+            <li>{{ member.teamFirstname }} {{ member.teamLastname }} — {{ member.fonction }}</li>
+        {% else %}
+            <li>Aucun membre dans l'équipe pour le moment.</li>
+        {% endfor %}
+    </ul>
+
+    <h2 class="h4">Ajouter un membre</h2>
     {{ form_start(form) }}
     {{ form_widget(form) }}
-    <button class="form-control"  type="submit">Save</button>
+    <button class="form-control" type="submit">Ajouter</button>
     {{ form_end(form) }}
 {% endblock %}

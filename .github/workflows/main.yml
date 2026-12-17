@@ -52,7 +52,9 @@ jobs:
         run: composer install
 
       - name: Yarn
-        run: yarn --ignore-engines install
+        run: |
+          yarn --ignore-engines install
+          yarn build
 
       - name: code_quality
         run: |

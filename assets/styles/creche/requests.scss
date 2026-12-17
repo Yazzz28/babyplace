@@ -67,6 +67,11 @@
     justify-content: center;
 }
 
+/* The status buttons are POST forms: let the button sit in the flex column like a link */
+.form-label_demandes {
+    display: contents;
+}
+
 .label-accepte_demandes {
     background-color: $button-color-success;
     color: white;

@@ -1,4 +1,4 @@
-<form method="post" action="{{ path('app_emergency_contact_delete', {'id': emergency_contact.id}) }}" onsubmit="return confirm('Are you sure you want to delete this item?');">
+<form method="post" action="{{ path('emergency_delete', {'family_id': emergency_contact.family.id, 'emergency_id': emergency_contact.id}) }}" onsubmit="return confirm('Are you sure you want to delete this item?');">
     <input type="hidden" name="_token" value="{{ csrf_token('delete' ~ emergency_contact.id) }}">
     <button class="btn">Delete</button>
 </form>

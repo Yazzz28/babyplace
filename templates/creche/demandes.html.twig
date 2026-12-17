@@ -97,13 +97,13 @@
                     <div class="row">
 						{% if reservation.status == "en attente" %}
 							<div class="col s6 div-label_demandes">
-								<a href="{{ path('creche_demande_accepter', {id:reservation.id} ) }}" class="label-accepte_demandes mb-3">Accepter</a>
-								<a href="{{ path('creche_demande_refuser', {id:reservation.id} )}}" class="label-refuse_demandes">Refuser</a>
+								<form method="post" action="{{ path('creche_demande_accepter', {id: reservation.id}) }}" class="form-label_demandes"><input type="hidden" name="_token" value="{{ csrf_token('request-status' ~ reservation.id) }}"><button type="submit" class="label-accepte_demandes mb-3 border-0">Accepter</button></form>
+								<form method="post" action="{{ path('creche_demande_refuser', {id: reservation.id}) }}" class="form-label_demandes"><input type="hidden" name="_token" value="{{ csrf_token('request-status' ~ reservation.id) }}"><button type="submit" class="label-refuse_demandes border-0">Refuser</button></form>
 							</div>
 						{% else %}
 							<div class="col s6 div-label_demandes">
-								<a href="{{ path('creche_demande_modifier', {id:reservation.id})}}" class="label-attente_demandes mb-3">Modifier</a>
-								<a href="{{ path('creche_demande_annuler', {id:reservation.id})}}" class="label-annuler_demandes">Annuler</a>
+								<form method="post" action="{{ path('creche_demande_modifier', {id: reservation.id}) }}" class="form-label_demandes"><input type="hidden" name="_token" value="{{ csrf_token('request-status' ~ reservation.id) }}"><button type="submit" class="label-attente_demandes mb-3 border-0">Modifier</button></form>
+								<form method="post" action="{{ path('creche_demande_annuler', {id: reservation.id}) }}" class="form-label_demandes"><input type="hidden" name="_token" value="{{ csrf_token('request-status' ~ reservation.id) }}"><button type="submit" class="label-annuler_demandes border-0">Annuler</button></form>
 							</div>
 						{% endif %}
                     </div>

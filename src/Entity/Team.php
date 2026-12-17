@@ -35,7 +35,7 @@ class Team
     #[Assert\Length(max: 255, maxMessage: 'La fonction de l\'équipier ne peut pas dépasser 255 caractères')]
     private ?string $fonction = null;
 
-    #[ORM\Column(type: 'string', length: 255)]
+    #[ORM\Column(type: 'string', length: 255, nullable: true)]
     private ?string $photo = null;
 
     #[Vich\UploadableField(mapping: 'team_file', fileNameProperty: 'photo')]
@@ -94,7 +94,7 @@ class Team
         return $this->photo;
     }
 
-    public function setPhoto(string $photo): self
+    public function setPhoto(?string $photo): self
     {
         $this->photo = $photo;
 

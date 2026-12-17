@@ -55,7 +55,9 @@ class AdministrationController extends AbstractController
             return $this->redirectToRoute('adminfile_index');
         }
 
-        $this->addFlash('failAdministration', 'Il y a eu un problème dans la mise en ligne de vos informations.');
+        if ($form->isSubmitted()) {
+            $this->addFlash('failAdministration', 'Il y a eu un problème dans la mise en ligne de vos informations.');
+        }
 
         return $this->render('AdminFile/new-file.html.twig', [
             'formFile' => $form->createView(),
@@ -64,11 +66,9 @@ class AdministrationController extends AbstractController
 
     #[Route('/{id}/edit', name: 'edit', methods:['GET','POST'])]
     #[IsGranted(OwnerVoter::OWNER, subject: 'adminFile', statusCode: 404)]
-    #[IsGranted(OwnerVoter::OWNER, subject: 'family', statusCode: 404)]
     public function editAdminFile(
         Request $request,
         Administration $adminFile,
-        Family $family,
         EntityManagerInterface $entityManager
     ): Response {
         $form = $this->createForm(AdministrationType::class, $adminFile);
@@ -79,26 +79,27 @@ class AdministrationController extends AbstractController
 
             $this->addFlash('fileSuccess', 'Votre dossier administratif a bien été mis à jour.');
 
-            return $this->redirectToRoute('adminfile_edit', ['id' => $family->getId()]);
+            return $this->redirectToRoute('adminfile_edit', ['id' => $adminFile->getId()]);
         }
 
-        $this->addFlash('fileFail', 'Il y a eu un problème dans la modification de votre dossier administratif.');
+        if ($form->isSubmitted()) {
+            $this->addFlash('fileFail', 'Il y a eu un problème dans la modification de votre dossier administratif.');
+        }
 
         return $this->render('AdminFile/edit-file.html.twig', [
             'formFile' => $form
         ]);
     }
 
-    #[Route('/{family_id}/file/{administration_id}', methods:['GET'], name:'')]
+    #[Route('/{family_id}/file/{administration_id}', methods:['GET'], name:'show')]
     #[IsGranted(OwnerVoter::OWNER, subject: 'parent', statusCode: 404)]
     #[IsGranted(OwnerVoter::OWNER, subject: 'adminFile', statusCode: 404)]
     public function showAdminFile(
         #[MapEntity(mapping:['family_id' => 'id'])] Family $parent,
         #[MapEntity(mapping: ['administration_id' => 'id'])] Administration $adminFile
     ): Response {
-        return $this->render('adminFile/index-file.html.twig', [
-            'parent_id' => $parent,
-            'adminFile' => $adminFile,
+        return $this->render('AdminFile/index-file.html.twig', [
+            'files' => [$adminFile],
         ]);
     }
 

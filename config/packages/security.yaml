@@ -47,9 +47,7 @@ security:
     access_control:
         - { path: ^/creche/inscription, roles: IS_AUTHENTICATED }
         - { path: ^/(creche|calendar|rdv|creneaux|administration)(/|$), roles: ROLE_CRECHE }
-        - { path: ^/child/search-child, roles: ROLE_CRECHE }
-        # No trailing boundary: emergency routes are /emergency-contactparent/... (typo kept for existing links).
-        - { path: ^/(parent|child|emergency-contact|adminfile), roles: ROLE_PARENT }
+        - { path: ^/(parent|child|emergency-contact|adminfile)(/|$), roles: ROLE_PARENT }
 
 when@test:
     security:

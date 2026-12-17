@@ -3,9 +3,7 @@
 namespace App\Entity;
 
 use App\Repository\ScheduleRepository;
-use Doctrine\Common\Collections\ArrayCollection;
 use Symfony\Component\Validator\Constraints as Assert;
-use Doctrine\Common\Collections\Collection;
 use Doctrine\ORM\Mapping as ORM;
 
 #[ORM\Entity(repositoryClass: ScheduleRepository::class)]
@@ -41,13 +39,7 @@ class Schedule
     #[ORM\JoinColumn(nullable: false)]
     private ?Creche $creche = null;
 
-    #[ORM\OneToMany(mappedBy: 'agenda', targetEntity: Reservation::class)]
-    private Collection $reservations;
 
-    public function __construct()
-    {
-        $this->reservations = new ArrayCollection();
-    }
 
     public function getId(): ?int
     {
