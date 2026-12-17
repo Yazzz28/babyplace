@@ -8,17 +8,16 @@ use Doctrine\ORM\Mapping\Id;
 use Doctrine\Common\Collections\Collection;
 use Doctrine\ORM\Mapping as ORM;
 use Symfony\Component\HttpFoundation\File\File;
-use Vich\UploaderBundle\Mapping\Annotation as Vich;
+use Vich\UploaderBundle\Mapping\Attribute as Vich;
 use Vich\UplaodableField;
 use Symfony\Component\Validator\Constraints as Assert;
 use Doctrine\DBAL\Types\Types;
 use DateTimeInterface;
 use DateTime;
-use Serializable;
 
 #[ORM\Entity(repositoryClass: AdministrationRepository::class)]
 #[Vich\Uploadable]
-class Administration implements Serializable
+class Administration
 {
     #[ORM\Id]
     #[ORM\GeneratedValue]
@@ -181,7 +180,7 @@ class Administration implements Serializable
         return $this->familyIncomeFile;
     }
 
-    public function setFamilyIncomeFile(File $image = null): Administration
+    public function setFamilyIncomeFile(?File $image = null): Administration
     {
         $this-> familyIncomeFile = $image;
         if ($image) {
@@ -208,7 +207,7 @@ class Administration implements Serializable
         return $this->taxReturnFile;
     }
 
-    public function setTaxReturnFile(File $image = null): Administration
+    public function setTaxReturnFile(?File $image = null): Administration
     {
         $this-> taxReturnFile = $image;
         if ($image) {
@@ -259,7 +258,7 @@ class Administration implements Serializable
         return $this->residencyProofFile;
     }
 
-    public function setResidencyProofFile(File $image = null): Administration
+    public function setResidencyProofFile(?File $image = null): Administration
     {
         $this-> residencyProofFile = $image;
         if ($image) {
@@ -286,7 +285,7 @@ class Administration implements Serializable
         return $this->statusProofFile;
     }
 
-    public function setStatusProofFile(File $image = null): Administration
+    public function setStatusProofFile(?File $image = null): Administration
     {
         $this-> statusProofFile = $image;
         if ($image) {
@@ -325,7 +324,7 @@ class Administration implements Serializable
         return $this->dischargeFile;
     }
 
-    public function setDischargeFile(File $image = null): Administration
+    public function setDischargeFile(?File $image = null): Administration
     {
         $this-> dischargeFile = $image;
         if ($image) {
@@ -352,7 +351,7 @@ class Administration implements Serializable
         return $this->familyRecordFile;
     }
 
-    public function setFamilyRecordFile(File $image = null): Administration
+    public function setFamilyRecordFile(?File $image = null): Administration
     {
         $this-> familyRecordFile = $image;
         if ($image) {
@@ -379,7 +378,7 @@ class Administration implements Serializable
         return $this->divorceDecreeFile;
     }
 
-    public function setDivorceDecreeFile(File $image = null): Administration
+    public function setDivorceDecreeFile(?File $image = null): Administration
     {
         $this-> divorceDecreeFile = $image;
         if ($image) {
@@ -437,17 +436,21 @@ class Administration implements Serializable
         return $this;
     }
 
-    public function serialize()
+    /**
+     * Only the id is serialized: uploaded File objects must never end up in a session.
+     *
+     * @return array{id: int|null}
+     */
+    public function __serialize(): array
     {
-        return serialize(array(
-            $this->id,
-        ));
+        return ['id' => $this->id];
     }
 
-    public function unserialize($serialized)
+    /**
+     * @param array{id: int|null} $data
+     */
+    public function __unserialize(array $data): void
     {
-        list (
-            $this->id,
-            ) = unserialize($serialized);
+        $this->id = $data['id'];
     }
 }

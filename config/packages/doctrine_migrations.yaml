@@ -4,3 +4,5 @@ doctrine_migrations:
         # as migrations classes should NOT be autoloaded
         'DoctrineMigrations': '%kernel.project_dir%/migrations'
     enable_profiler: false
+    # MySQL/MariaDB commit every schema change implicitly: a transaction around a migration protects nothing
+    transactional: false
