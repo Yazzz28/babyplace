@@ -2,6 +2,10 @@
 
 namespace App\DataFixtures;
 
+use App\Entity\Family;
+use App\Entity\Creche;
+use App\Entity\Child;
+use App\Entity\Calendar;
 use App\Entity\Reservation;
 use Doctrine\Persistence\ObjectManager;
 use Doctrine\Bundle\FixturesBundle\Fixture;
@@ -13,10 +17,10 @@ class ReservationFixtures extends Fixture implements DependentFixtureInterface
     {
         for ($i = 0; $i < 10; $i++) {
             $reservation = new Reservation();
-            $reservation->setCreche($this->getReference('creche_1'));
-            $reservation->setFamily($this->getReference('family_' . rand(0, 1)));
-            $reservation->setChild($this->getReference('child_' . rand(0, 4)));
-            $reservation->setCalendar($this->getReference('calendar_' . $i));
+            $reservation->setCreche($this->getReference('creche_1', Creche::class));
+            $reservation->setFamily($this->getReference('family_' . rand(0, 1), Family::class));
+            $reservation->setChild($this->getReference('child_' . rand(0, 4), Child::class));
+            $reservation->setCalendar($this->getReference('calendar_' . $i, Calendar::class));
             $reservation->setStatus(
                 ['en attente', 'accepté', 'refusé' , 'annulé'][rand(0, 3)]
             );
@@ -26,7 +30,7 @@ class ReservationFixtures extends Fixture implements DependentFixtureInterface
         $manager->flush();
     }
 
-    public function getDependencies()
+    public function getDependencies(): array
     {
         return [
             CrecheFixtures::class,

@@ -2,6 +2,7 @@
 
 namespace App\DataFixtures;
 
+use App\Entity\Creche;
 use Faker\Factory;
 use App\Entity\Calendar;
 use Doctrine\Persistence\ObjectManager;
@@ -16,7 +17,7 @@ class CalendarFixtures extends Fixture implements DependentFixtureInterface
 
         for ($i = 0; $i < 10; $i++) {
             $calendar = new Calendar();
-            $calendar->setCreche($this->getReference('creche_1'));
+            $calendar->setCreche($this->getReference('creche_1', Creche::class));
             $calendar->setTitle($faker->sentence());
             $this->addReference('calendar_' . $i, $calendar);
 
@@ -36,7 +37,7 @@ class CalendarFixtures extends Fixture implements DependentFixtureInterface
         $manager->flush();
     }
 
-    public function getDependencies()
+    public function getDependencies(): array
     {
         return [
             CrecheFixtures::class,

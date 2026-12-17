@@ -2,6 +2,7 @@
 
 namespace App\DataFixtures;
 
+use App\Entity\Family;
 use Faker\Factory;
 use App\Entity\Child;
 use Doctrine\Persistence\ObjectManager;
@@ -16,7 +17,7 @@ class ChildFixtures extends Fixture implements DependentFixtureInterface
 
         for ($i = 0; $i < 5; $i++) {
             $child = new Child();
-            $child->setFamily($this->getReference('family_' . rand(0, 1)));
+            $child->setFamily($this->getReference('family_' . rand(0, 1), Family::class));
             $child->setChildFirstname($faker->firstName());
             $child->setChildLastname($faker->lastName());
             $child->setBirthdate($faker->dateTimeBetween('-3 years', '-1 years'));
@@ -34,7 +35,7 @@ class ChildFixtures extends Fixture implements DependentFixtureInterface
         $manager->flush();
     }
 
-    public function getDependencies()
+    public function getDependencies(): array
     {
         return [
             FamilyFixtures::class,
